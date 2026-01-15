@@ -38,15 +38,6 @@
         <div class="container">
             <h3 class="heading jobs-count-heading">Search Results: Found <span class="accent">{{ jobs.count }}</span> job(s)</h3>
 
-            {% if debug_info %}
-            <div class="alert alert-info mt-3">
-                <strong>Debug Info:</strong><br>
-                Position Filter: "{{ debug_info.position_filter }}"<br>
-                Location Filter: "{{ debug_info.location_filter }}"<br>
-                Total Jobs (before filter): {{ debug_info.total_jobs_before_filter }}<br>
-                Total Jobs (after filter): {{ debug_info.total_jobs_after_filter }}
-            </div>
-            {% endif %}
             <div class="jobs-list">
             {% for job in jobs %}
                 <div class="job-listing job-listing-card">

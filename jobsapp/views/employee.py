@@ -1,13 +1,55 @@
 from django.contrib.auth.decorators import login_required
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views.generic import ListView, UpdateView
+from django.views.decorators.http import require_POST
 
 from accounts.forms import EmployeeProfileUpdateForm
 from accounts.models import User
 from jobsapp.decorators import user_is_employee
 from jobsapp.models import Applicant, Favorite
+
+
+@require_POST
+@login_required(login_url=reverse_lazy("accounts:login"))
+@user_is_employee
+def withdraw_application(request, applicant_id):
+    """Handle application withdrawal for pending applications."""
+    try:
+        applicant = Applicant.objects.get(id=applicant_id, user=request.user)
+
+        # Check if application is still pending
+        if applicant.status != 1:  # 1 = Pending
+            return JsonResponse({
+                'success': False,
+                'message': 'You can only withdraw pending applications.',
+                'error_code': 'INVALID_STATUS'
+            }, status=400)
+
+        # Update status to withdrawn (4)
+        applicant.status = 4
+        applicant.save()
+
+        return JsonResponse({
+            'success': True,
+            'message': 'Application withdrawn successfully.',
+            'applicant_id': applicant_id
+        })
+
+    except Applicant.DoesNotExist:
+        return JsonResponse({
+            'success': False,
+            'message': 'Application not found.',
+            'error_code': 'NOT_FOUND'
+        }, status=404)
+    except Exception as e:
+        print(f"Withdraw application error: {e}")  # For debugging
+        return JsonResponse({
+            'success': False,
+            'message': 'An unexpected error occurred. Please try again.',
+            'error_code': 'SERVER_ERROR'
+        }, status=500)
 
 
 @method_decorator(login_required(login_url=reverse_lazy("accounts:login")), name="dispatch")

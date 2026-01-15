@@ -3,120 +3,396 @@
 {% load is_already_applied %}
 {% load humanize %}
 {% block title %}
-    Job details
+    {{ job.title }} - Job Details
 {% endblock %}
 
 {% block content %}
 
+<script>
+// Handle job application form submission
+document.addEventListener('DOMContentLoaded', function() {
+    const applyForm = document.getElementById('apply-form');
+    const applyBtn = document.getElementById('apply-btn');
+
+    if (applyForm) {
+        applyForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Disable button and show loading state
+            if (applyBtn) {
+                applyBtn.disabled = true;
+                applyBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Applying...';
+            }
+
+            // Prepare form data
+            const formData = new FormData(applyForm);
+
+            // Send AJAX request
+            fetch(applyForm.action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Show success modal with HR details
+                    showApplicationSuccess(data);
+                } else {
+                    // Show error message
+                    alert(data.message || 'Application failed. Please try again.');
+                    // Re-enable button
+                    if (applyBtn) {
+                        applyBtn.disabled = false;
+                        applyBtn.innerHTML = '<i class="fa fa-send"></i> Apply Now';
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+                // Re-enable button
+                if (applyBtn) {
+                    applyBtn.disabled = false;
+                    applyBtn.innerHTML = '<i class="fa fa-send"></i> Apply Now';
+                }
+            });
+        });
+    }
+});
+
+// Show application success modal
+function showApplicationSuccess(data) {
+    const modal = document.getElementById('application-success-modal');
+
+    // Update job and company info
+    document.getElementById('applied-job-title').textContent = data.job_title;
+    document.getElementById('applied-company-name').textContent = data.company_name;
+
+    // Update HR contact details
+    if (data.hr_contact) {
+        document.getElementById('hr-name').textContent = data.hr_contact.name;
+        document.getElementById('hr-role').textContent = data.hr_contact.role;
+        document.getElementById('hr-email').textContent = data.hr_contact.email;
+        document.getElementById('hr-phone').textContent = data.hr_contact.phone;
+        document.getElementById('hr-message').textContent = data.hr_contact.message;
+    }
+
+    // Show modal
+    modal.style.display = 'flex';
+
+    // Update apply button to show "Already Applied"
+    const applyBtn = document.getElementById('apply-btn');
+    if (applyBtn) {
+        applyBtn.closest('.job-header-cta').innerHTML = `
+            <button type="button" class="btn btn-applied" disabled>
+                <i class="fa fa-check-circle"></i> Already Applied
+            </button>
+        `;
+    }
+
+    // Update mobile apply button
+    const mobileApplyBtn = document.querySelector('.mobile-apply-sticky');
+    if (mobileApplyBtn) {
+        mobileApplyBtn.innerHTML = `
+            <button type="button" class="btn btn-applied-mobile" disabled>
+                <i class="fa fa-check-circle"></i> Already Applied
+            </button>
+        `;
+    }
+}
+
+// Close application success modal
+function closeApplicationModal() {
+    const modal = document.getElementById('application-success-modal');
+    modal.style.display = 'none';
+}
+
+// Close modal when clicking overlay
+document.addEventListener('click', function(e) {
+    const modal = document.getElementById('application-success-modal');
+    if (e.target === modal) {
+        closeApplicationModal();
+    }
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeApplicationModal();
+    }
+});
+</script>
+
+    <!-- Success Confirmation Modal -->
+    <div id="application-success-modal" class="application-success-modal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="success-header">
+                <div class="success-icon">
+                    <i class="fa fa-check-circle"></i>
+                </div>
+                <h2 class="success-title">Successfully Applied!</h2>
+                <p class="success-subtitle">Your application for <strong id="applied-job-title"></strong> at <strong id="applied-company-name"></strong> has been submitted.</p>
+            </div>
+
+            <!-- Application Progress -->
+            <div class="application-progress">
+                <div class="progress-step completed">
+                    <div class="step-icon">
+                        <i class="fa fa-check"></i>
+                    </div>
+                    <div class="step-content">
+                        <h4>Job Applied</h4>
+                        <p>Application submitted successfully</p>
+                    </div>
+                </div>
+                <div class="progress-step">
+                    <div class="step-icon">
+                        <i class="fa fa-clock-o"></i>
+                    </div>
+                    <div class="step-content">
+                        <h4>HR Reviewing Application</h4>
+                        <p>Application under review</p>
+                    </div>
+                </div>
+                <div class="progress-step">
+                    <div class="step-icon">
+                        <i class="fa fa-phone"></i>
+                    </div>
+                    <div class="step-content">
+                        <h4>HR Will Contact You</h4>
+                        <p>Get ready for next steps</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HR Contact Details -->
+            <div class="hr-contact-section">
+                <h3 class="hr-contact-title">HR Contact Details</h3>
+                <div class="hr-contact-card">
+                    <div class="hr-contact-info">
+                        <div class="hr-detail">
+                            <span class="hr-label">HR Name:</span>
+                            <span class="hr-value" id="hr-name"></span>
+                        </div>
+                        <div class="hr-detail">
+                            <span class="hr-label">Role:</span>
+                            <span class="hr-value" id="hr-role"></span>
+                        </div>
+                        <div class="hr-detail">
+                            <span class="hr-label">Email:</span>
+                            <span class="hr-value" id="hr-email"></span>
+                        </div>
+                        <div class="hr-detail">
+                            <span class="hr-label">Phone:</span>
+                            <span class="hr-value" id="hr-phone"></span>
+                        </div>
+                    </div>
+                    <div class="hr-message">
+                        <i class="fa fa-info-circle"></i>
+                        <span id="hr-message"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="modal-actions">
+                <a href="{% url 'jobs:jobs' %}" class="btn btn-explore-jobs">
+                    <i class="fa fa-briefcase"></i> Explore Other Jobs
+                </a>
+                <button type="button" class="btn btn-close-modal" onclick="closeApplicationModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Header Section -->
     <section class="job-detail-header">
         <div class="container">
             <div class="job-detail-hero">
-                <h1 class="heading job-detail-title">{{ job.title }}<br>
-                    <small class="job-detail-company">at <a href="#" class="company-link"> {{ job.company_name }}</a></small>
-                </h1>
-                <div class="job-detail-metadata">
-                    <span class="metadata-item"><i class="fa fa-map-marker metadata-icon"></i> {{ job.location }}</span>
-                    <span class="metadata-item"><i class="fa fa-clock-o metadata-icon"></i> Posted {{ job.created_at|timesince }} ago</span>
-                    {% if job.type == '1' %}
-                        <span class="badge job-type-full-time">Full time</span>
-                    {% elif job.type == '2' %}
-                        <span class="badge job-type-part-time">Part time</span>
+                <div class="job-header-content">
+                    <h1 class="job-detail-title">{{ job.title }}</h1>
+                    <div class="job-company-info">
+                        <span class="company-name">{{ job.company_name }}</span>
+                        {% if job.type == '1' %}
+                            <span class="job-type-badge">Full Time</span>
+                        {% elif job.type == '2' %}
+                            <span class="job-type-badge">Part Time</span>
+                        {% else %}
+                            <span class="job-type-badge">Internship</span>
+                        {% endif %}
+                    </div>
+                    <div class="job-detail-metadata">
+                        <div class="metadata-item">
+                            <i class="fa fa-map-marker"></i>
+                            <span>{{ job.location }}</span>
+                        </div>
+                        <div class="metadata-item">
+                            <i class="fa fa-clock-o"></i>
+                            <span>Posted {{ job.created_at|timesince }} ago</span>
+                        </div>
+                        {% if job.salary > 0 %}
+                        <div class="metadata-item">
+                            <i class="fa fa-inr"></i>
+                            <span>{{ job.salary | intcomma }}/Month</span>
+                        </div>
+                        {% else %}
+                        <div class="metadata-item">
+                            <i class="fa fa-handshake-o"></i>
+                            <span>Negotiable</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="job-header-cta">
+                    {% if request.user.is_authenticated and user.role == 'employee' %}
+                        {% is_already_applied job request.user as is_applied %}
+                        {% if is_applied %}
+                            <button type="button" class="btn btn-applied" disabled>
+                                <i class="fa fa-check-circle"></i> Already Applied
+                            </button>
+                        {% else %}
+                            <form action="{% url 'jobs:apply-job' job.id %}" method="post" class="apply-form" id="apply-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="job" value="{{ job.id }}">
+                                <button type="submit" class="btn btn-primary-cta" id="apply-btn">
+                                    <i class="fa fa-send"></i> Apply Now
+                                </button>
+                            </form>
+                        {% endif %}
                     {% else %}
-                        <span class="badge job-type-internship">Internship</span>
+                        <a href="{% url 'accounts:login' %}" class="btn btn-primary-cta">
+                            <i class="fa fa-sign-in"></i> Login to Apply
+                        </a>
                     {% endif %}
                 </div>
             </div>
         </div>
     </section>
+
+    <!-- Job Detail Content -->
     <section class="job-detail-content">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-8">
-                    <div class="job-detail-card">
-                        <div class="detail-section">
-                            <h3 class="detail-section-title"><i class="fa fa-briefcase detail-icon"></i> Job Details</h3>
-                            <div class="job-details-grid">
-                                <div class="detail-item">
-                                    <span class="detail-label">Category:</span>
-                                    <span class="detail-value">{{ job.category }}</span>
-                                </div>
-                                <div class="detail-item">
-                                    <span class="detail-label">Last Application Date:</span>
-                                    <span class="detail-value">{{ job.last_date|date }}</span>
-                                </div>
-                                <div class="detail-item">
-                                    <span class="detail-label">Vacancies:</span>
-                                    <span class="detail-value detail-highlight">{{ job.vacancy }}</span>
-                                </div>
-                                <div class="detail-item">
-                                    <span class="detail-label">Salary:</span>
-                                    <span class="detail-value detail-salary">{% if job.salary > 0 %}<i class="fa fa-inr"></i> {{ job.salary | intcomma }}/Month{% else %}<span class="badge badge-info">Negotiable</span>{% endif %}</span>
-                                </div>
+            <div class="job-detail-wrapper">
+                <!-- Main Content -->
+                <div class="job-detail-main">
+
+                    <!-- Job Description Section -->
+                    <div class="content-card">
+                        <h3 class="section-title">
+                            <i class="fa fa-file-text"></i> Job Description
+                        </h3>
+                        <div class="job-description-content">
+                            {{ job.description | safe }}
+                        </div>
+                    </div>
+
+                    <!-- Required Skills Section -->
+                    <div class="content-card">
+                        <h3 class="section-title">
+                            <i class="fa fa-tags"></i> Required Skills
+                        </h3>
+                        <div class="job-skills-container">
+                            {% for tag in job.tags.all %}
+                                <span class="skill-tag">{{ tag.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Job Details Section -->
+                    <div class="content-card">
+                        <h3 class="section-title">
+                            <i class="fa fa-info-circle"></i> Job Details
+                        </h3>
+                        <div class="job-details-grid">
+                            <div class="detail-row">
+                                <span class="detail-label">Category:</span>
+                                <span class="detail-value">{{ job.category }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Last Date to Apply:</span>
+                                <span class="detail-value">{{ job.last_date|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Job Type:</span>
+                                <span class="detail-value">
+                                    {% if job.type == '1' %}Full Time{% elif job.type == '2' %}Part Time{% else %}Internship{% endif %}
+                                </span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Vacancies:</span>
+                                <span class="detail-value">{{ job.vacancy }}</span>
                             </div>
                         </div>
-                        <div class="detail-section" style="margin-top: 30px;">
-                            <h3 class="detail-section-title"><i class="fa fa-tags detail-icon"></i> Required Skills</h3>
-                            <div class="job-tags-list">
-                                {% for tag in job.tags.all %}
-                                    <span class="skill-tag">{{ tag.name }}</span>
-                                {% endfor %}
+                    </div>
+
+                    <!-- Company Description -->
+                    <div class="content-card">
+                        <h3 class="section-title">
+                            <i class="fa fa-building"></i> About {{ job.company_name }}
+                        </h3>
+                        <div class="company-description">
+                            {{ job.company_description | safe }}
+                        </div>
+                        {% if job.website %}
+                        <div class="company-website">
+                            <a href="{{ job.website }}" target="_blank" class="website-link">
+                                <i class="fa fa-globe"></i> Visit Company Website
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <!-- Sidebar -->
+                <div class="job-detail-sidebar">
+                    <div class="sidebar-card">
+                        <h4 class="sidebar-title">Job Overview</h4>
+                        <div class="sidebar-content">
+                            <div class="sidebar-item">
+                                <span class="sidebar-label">Job ID:</span>
+                                <span class="sidebar-value">#{{ job.id }}</span>
+                            </div>
+                            <div class="sidebar-item">
+                                <span class="sidebar-label">Posted:</span>
+                                <span class="sidebar-value">{{ job.created_at|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="sidebar-item">
+                                <span class="sidebar-label">Location:</span>
+                                <span class="sidebar-value">{{ job.location }}</span>
                             </div>
                         </div>
-                        <div class="detail-section" style="margin-top: 30px;">
-                            <h3 class="detail-section-title"><i class="fa fa-file-text detail-icon"></i> Job Description</h3>
-                            <div class="job-description-content">
-                                <p>{{ job.description | safe }}</p>
-                            </div>
-                        </div>
-                    <div class="job-detail__apply-bottom detail-apply-section">
+                    </div>
+
+                    <!-- Mobile Apply Button -->
+                    <div class="mobile-apply-sticky">
                         {% if request.user.is_authenticated and user.role == 'employee' %}
                             {% is_already_applied job request.user as is_applied %}
                             {% if is_applied %}
-                                <button type="button" class="btn btn-success btn-lg btn-apply-already" disabled>
+                                <button type="button" class="btn btn-applied-mobile" disabled>
                                     <i class="fa fa-check-circle"></i> Already Applied
                                 </button>
                             {% else %}
                                 <form action="{% url 'jobs:apply-job' job.id %}" method="post" class="apply-form">
                                     {% csrf_token %}
                                     <input type="hidden" name="job" value="{{ job.id }}">
-                                    <button type="submit" class="btn btn-primary btn-lg btn-apply">
-                                        <i class="fa fa-send"></i> Apply for this Job
+                                    <button type="submit" class="btn btn-primary-cta-mobile">
+                                        <i class="fa fa-send"></i> Apply Now
                                     </button>
                                 </form>
                             {% endif %}
+                        {% else %}
+                            <a href="{% url 'accounts:login' %}" class="btn btn-primary-cta-mobile">
+                                <i class="fa fa-sign-in"></i> Login to Apply
+                            </a>
                         {% endif %}
                     </div>
-                </div>
-                <div class="col-lg-1"></div>
-                <div class="col-lg-3">
-                    <h4>About {{ job.company_name }}</h4>
-                    <p class="job-detail__company-description">{{ job.company_description | safe }}</p>
-                    <p class="job-detail__social social social--outline">
-                        <a href="{{ job.website }}" data-toggle="tooltip" data-placement="top" title="Website"
-                           class="link">
-                            <i class="fa fa-link"></i>
-                        </a>
-                        <a href="#" data-toggle="tooltip" data-placement="top" title="Twitter" class="twitter">
-                            <i class="fa fa-twitter"></i>
-                        </a>
-                        <a href="#" data-toggle="tooltip" data-placement="top" title="Facebook" class="facebook">
-                            <i class="fa fa-facebook"></i>
-                        </a>
-                    </p>
-                    {% if user.is_authenticated and user.role == 'employee' %}
-                        <div class="job-detail__apply-top">
-                            {% if is_applied %}
-                                <input type="button" class="btn btn-outline-white-primary" value="Already applied"/>
-                            {% else %}
-                                <form action="{% url 'jobs:apply-job' job.id %}" method="post">
-                                    {% csrf_token %}
-                                    <input type="hidden" name="job" value="{{ job.id }}">
-                                    <input type="submit" class="btn btn-outline-white-primary"
-                                           value="Apply for this job"/>
-                                </form>
-                            {% endif %}
-                        </div>
-                    {% endif %}
                 </div>
             </div>
         </div>

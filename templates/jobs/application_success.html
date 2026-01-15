@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}
+    Successfully Applied!
+{% endblock %}
+
+{% block content %}
+
+    <!-- Application Success Page -->
+    <div class="application-success-page">
+        <!-- Centered Success Card -->
+        <div class="success-card">
+            <!-- Success Icon -->
+            <div class="success-icon-container">
+                <div class="success-icon-circle">
+                    <i class="fa fa-check success-check-icon" aria-hidden="true"></i>
+                </div>
+            </div>
+
+            <!-- Success Content -->
+            <div class="success-content">
+                <h1 class="success-title">Successfully Applied!</h1>
+                <p class="success-subtitle">
+                    Your application for <strong>{{ job_title }}</strong> at <strong>{{ company_name }}</strong> has been submitted.
+                </p>
+                <p class="success-status">HR will review your application shortly.</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="success-actions">
+                <a href="{% url 'jobs:jobs' %}" class="btn-primary" aria-label="Explore other job opportunities">
+                    <i class="fa fa-briefcase" aria-hidden="true"></i>
+                    Explore Other Jobs
+                </a>
+                <a href="{% url 'jobs:employee-my-applications' %}" class="btn-secondary" aria-label="View your job applications">
+                    <i class="fa fa-list" aria-hidden="true"></i>
+                    View My Applications
+                </a>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

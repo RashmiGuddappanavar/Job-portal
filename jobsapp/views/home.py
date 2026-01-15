@@ -59,15 +59,6 @@ class SearchView(ListView):
         # Preserve search values in form
         context['search_position'] = self.request.GET.get("position", "")
         context['search_location'] = self.request.GET.get("location", "")
-        # Add debug info
-        position = self.request.GET.get("position", "").strip()
-        location = self.request.GET.get("location", "").strip()
-        context['debug_info'] = {
-            'position_filter': position,
-            'location_filter': location,
-            'total_jobs_before_filter': self.model.objects.unfilled().count(),
-            'total_jobs_after_filter': context['jobs'].count()
-        }
         return context
 
 
@@ -144,6 +135,38 @@ class JobDetailsView(DetailView):
         return self.render_to_response(context)
 
 
+class ApplicationSuccessView(TemplateView):
+    template_name = "jobs/application_success.html"
+
+    @method_decorator(login_required(login_url=reverse_lazy("accounts:login")))
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(self.request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        # Get application data from session or URL parameters
+        job_title = self.request.GET.get('job_title', 'Job Position')
+        company_name = self.request.GET.get('company_name', 'Company Name')
+
+        # HR Contact details (in production, this would come from the job/company data)
+        hr_contact = {
+            'name': 'John Smith',
+            'role': 'HR Manager',
+            'message': 'HR will contact you soon',
+            'email': 'hr@company.com',
+            'phone': '+91-9876543210'
+        }
+
+        context.update({
+            'job_title': job_title,
+            'company_name': company_name,
+            'hr_contact': hr_contact,
+        })
+
+        return context
+
+
 class ApplyJobView(CreateView):
     model = Applicant
     form_class = ApplyJobForm
@@ -161,29 +184,28 @@ class ApplyJobView(CreateView):
     def post(self, request, *args, **kwargs):
         form = self.get_form()
         if form.is_valid():
-            messages.info(self.request, "Successfully applied for the job!")
-            return self.form_valid(form)
+            # Check if user already applied
+            applicant = Applicant.objects.filter(user_id=self.request.user.id, job_id=self.kwargs["job_id"])
+            if applicant:
+                messages.info(self.request, "You already applied for this job")
+                return HttpResponseRedirect(self.get_success_url())
+
+            # Save applicant
+            form.instance.user = self.request.user
+            applicant = form.save()
+
+            # Redirect to success page with job details
+            success_url = reverse_lazy("jobs:application-success")
+            success_url += f"?job_title={applicant.job.title}&company_name={applicant.job.company_name}"
+
+            return HttpResponseRedirect(success_url)
         else:
             return HttpResponseRedirect(reverse_lazy("jobs:home"))
 
     def get_success_url(self):
         return reverse_lazy("jobs:jobs-detail", kwargs={"id": self.kwargs["job_id"]})
 
-    # def get_form_kwargs(self):
-    #     kwargs = super(ApplyJobView, self).get_form_kwargs()
-    #     print(kwargs)
-    #     kwargs['job'] = 1
-    #     return kwargs
-
     def form_valid(self, form):
-        # check if user already applied
-        applicant = Applicant.objects.filter(user_id=self.request.user.id, job_id=self.kwargs["job_id"])
-        if applicant:
-            messages.info(self.request, "You already applied for this job")
-            return HttpResponseRedirect(self.get_success_url())
-        # save applicant
-        form.instance.user = self.request.user
-        form.save()
         return super().form_valid(form)
 
 

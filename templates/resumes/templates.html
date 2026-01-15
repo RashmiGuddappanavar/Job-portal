@@ -8,6 +8,149 @@
     <link rel="stylesheet" href="{% static 'css/templates.css' %}"/>
 {% endblock %}
 
+{% block javascripts %}
+<script>
+// Resume Form Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // File selection handler
+    window.handleFileSelect = function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            // Validate file size (5MB max)
+            const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+            if (file.size > maxSize) {
+                alert('File size must be less than 5MB');
+                event.target.value = '';
+                return;
+            }
+
+            // Show uploaded file info
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('uploadedFile').style.display = 'block';
+            document.getElementById('uploadArea').style.display = 'none';
+
+            // Show AI analyzer panel with animation
+            setTimeout(() => {
+                const analyzerPanel = document.getElementById('aiAnalyzerPanel');
+                analyzerPanel.style.display = 'block';
+                analyzerPanel.style.opacity = '0';
+                analyzerPanel.style.transform = 'translateY(20px)';
+
+                // Animate in
+                setTimeout(() => {
+                    analyzerPanel.style.transition = 'all 0.5s ease';
+                    analyzerPanel.style.opacity = '1';
+                    analyzerPanel.style.transform = 'translateY(0)';
+                }, 100);
+            }, 500);
+        }
+    };
+
+    // Remove file handler
+    window.removeFile = function() {
+        document.getElementById('resumeFile').value = '';
+        document.getElementById('uploadedFile').style.display = 'none';
+        document.getElementById('uploadArea').style.display = 'block';
+        document.getElementById('aiAnalyzerPanel').style.display = 'none';
+    };
+
+    // Resume generation form handler
+    window.handleResumeGeneration = function(event) {
+        event.preventDefault();
+
+        // Validate required fields
+        const fullName = document.getElementById('fullName').value.trim();
+        const currentRole = document.getElementById('currentRole').value.trim();
+        const experience = document.getElementById('experience').value;
+        const keySkills = document.getElementById('keySkills').value.trim();
+
+        if (!fullName || !currentRole || !experience || !keySkills) {
+            alert('Please fill in all required fields');
+            return false;
+        }
+
+        // Show loading state
+        const btn = document.getElementById('generateBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+
+        btn.disabled = true;
+        btnText.textContent = 'Generating...';
+        btnSpinner.style.display = 'inline-block';
+
+        // Simulate processing (replace with actual API call)
+        setTimeout(() => {
+            // Reset button state
+            btn.disabled = false;
+            btnText.textContent = 'Generate Resume';
+            btnSpinner.style.display = 'none';
+
+            // Show success message (for now - replace with actual functionality)
+            alert('Resume generation will be enabled shortly. This is a preview of the interface.');
+
+            // Here you would typically:
+            // 1. Submit form data to backend
+            // 2. Handle the response
+            // 3. Redirect to resume builder or download
+        }, 2000);
+
+        return false;
+    };
+
+    // Template selection functionality
+    let selectedTemplateId = null;
+    let selectedTemplateName = null;
+
+    window.selectTemplate = function(templateId, templateName) {
+        // Remove previous selection
+        if (selectedTemplateId) {
+            document.querySelector(`[data-template-id="${selectedTemplateId}"]`).classList.remove('selected');
+            document.getElementById(`selected-indicator-${selectedTemplateId}`).style.display = 'none';
+            document.getElementById(`btn-template-${selectedTemplateId}`).textContent = 'Select Template';
+        }
+
+        // Set new selection
+        selectedTemplateId = templateId;
+        selectedTemplateName = templateName;
+
+        // Update UI
+        const selectedCard = document.querySelector(`[data-template-id="${templateId}"]`);
+        selectedCard.classList.add('selected');
+        document.getElementById(`selected-indicator-${templateId}`).style.display = 'flex';
+        document.getElementById(`btn-template-${templateId}`).textContent = 'Selected';
+
+        // Show selected template info
+        document.getElementById('selectedTemplateName').textContent = `${templateName} Template Selected`;
+        document.getElementById('selectedTemplateInfo').style.display = 'block';
+
+        // Scroll to selected info smoothly
+        document.getElementById('selectedTemplateInfo').scrollIntoView({
+            behavior: 'smooth',
+            block: 'nearest'
+        });
+    };
+
+    window.openCreateModal = function() {
+        if (!selectedTemplateId) {
+            alert('Please select a template first');
+            return;
+        }
+
+        // Set the selected template ID in the modal form
+        document.getElementById('template_id_builder').value = selectedTemplateId;
+
+        // Open the modal
+        $('#createModal').modal('show');
+    };
+
+    // Old generateResume function (keeping for compatibility)
+    window.generateResume = function() {
+        return handleResumeGeneration({preventDefault: function(){}});
+    };
+});
+</script>
+{% endblock %}
+
 {% block content %}
 
     <!-- Professional ResumeCV Creation Section -->
@@ -36,7 +179,7 @@
                                                 <h5>Upload Your Resume</h5>
                                                 <p>PDF, DOC, or DOCX (Max 5MB)</p>
                                             </div>
-                                            <input type="file" id="resumeFile" name="resume" accept=".pdf,.doc,.docx" hidden>
+                                            <input type="file" id="resumeFile" name="resume" accept=".pdf,.doc,.docx" hidden onchange="handleFileSelect(event)">
                                             <button type="button" class="btn btn-outline-primary upload-btn" onclick="document.getElementById('resumeFile').click()">
                                                 <i class="fas fa-folder-open"></i> Choose File
                                             </button>
@@ -48,6 +191,59 @@
                                                 <button type="button" class="btn btn-sm btn-outline-danger remove-file" onclick="removeFile()">
                                                     <i class="fas fa-times"></i>
                                                 </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- AI Resume Analyzer Panel -->
+                                        <div class="ai-analyzer-panel" id="aiAnalyzerPanel" style="display: none;">
+                                            <div class="analyzer-header">
+                                                <i class="fas fa-robot"></i>
+                                                <h5>AI Resume Analyzer</h5>
+                                                <span class="analyzing-badge">Analyzing...</span>
+                                            </div>
+
+                                            <div class="analyzer-content">
+                                                <!-- Resume Score -->
+                                                <div class="score-section">
+                                                    <div class="score-label">
+                                                        <span>Resume Score</span>
+                                                        <span class="score-value">85/100</span>
+                                                    </div>
+                                                    <div class="score-bar">
+                                                        <div class="score-fill" style="width: 85%"></div>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Extracted Skills -->
+                                                <div class="skills-section">
+                                                    <h6>Extracted Skills</h6>
+                                                    <div class="skills-tags">
+                                                        <span class="skill-tag">Python</span>
+                                                        <span class="skill-tag">Django</span>
+                                                        <span class="skill-tag">JavaScript</span>
+                                                        <span class="skill-tag">React</span>
+                                                        <span class="skill-tag">SQL</span>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Suggested Roles -->
+                                                <div class="roles-section">
+                                                    <h6>Suggested Job Roles</h6>
+                                                    <div class="role-tags">
+                                                        <span class="role-tag">Full Stack Developer</span>
+                                                        <span class="role-tag">Backend Developer</span>
+                                                        <span class="role-tag">Software Engineer</span>
+                                                    </div>
+                                                </div>
+
+                                                <!-- Resume Strength -->
+                                                <div class="strength-section">
+                                                    <h6>Resume Strength</h6>
+                                                    <div class="strength-indicator good">
+                                                        <i class="fas fa-check-circle"></i>
+                                                        <span>Good - Ready for most positions</span>
+                                                    </div>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
@@ -103,15 +299,21 @@
                                     </div>
 
                                     <!-- Primary CTA Button -->
-                                    <div class="resume-cv-actions">
-                                        <button type="button" class="btn btn-primary btn-lg resume-generate-btn" onclick="generateResume()">
-                                            <i class="fas fa-magic"></i> Generate Resume
-                                        </button>
-                                        <p class="resume-help-text">
-                                            <i class="fas fa-info-circle"></i>
-                                            AI-powered analysis included with every resume
-                                        </p>
-                                    </div>
+                                    <form id="resumeGenerationForm" onsubmit="return handleResumeGeneration(event)">
+                                        <div class="resume-cv-actions">
+                                            <button type="submit" class="btn btn-primary btn-lg resume-generate-btn" id="generateBtn">
+                                                <i class="fas fa-magic"></i>
+                                                <span id="btnText">Generate Resume</span>
+                                                <div class="spinner-border spinner-border-sm" role="status" id="btnSpinner" style="display: none;">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                            </button>
+                                            <p class="resume-help-text">
+                                                <i class="fas fa-info-circle"></i>
+                                                AI-powered analysis included with every resume
+                                            </p>
+                                        </div>
+                                    </form>
                                 </div>
                             </div>
 
@@ -196,7 +398,7 @@
         </div>
     </section>
 
-    <!-- Resume Templates Section (Optional - Keep if needed) -->
+    <!-- Professional Resume Templates Section -->
     <section class="resume-templates-section">
         <div class="container">
             <div class="row">
@@ -207,30 +409,58 @@
             </div>
             <div class="templates-grid">
                 {% for template in templates %}
-                    <div class="template-card">
+                    <div class="template-card" data-template-id="{{ template.id }}" onclick="selectTemplate({{ template.id }}, '{{ template.name }}')">
                         <div class="template-image-container">
                             <img src="{{ template.thumbnail.url }}"
-                                 alt="{{ template.name }}"
+                                 alt="{{ template.name }} Resume Template"
                                  class="template-image"
+                                 loading="lazy"
                                  onerror="this.src='{% static 'img/resume-placeholder.jpg' %}'">
                             <div class="template-overlay">
                                 <span class="template-badge">Free</span>
+                            </div>
+                            <div class="template-selected-indicator" id="selected-indicator-{{ template.id }}" style="display: none;">
+                                <i class="fas fa-check-circle"></i>
+                                <span>Selected</span>
                             </div>
                         </div>
                         <div class="template-content">
                             <h3 class="template-name">{{ template.name }}</h3>
                             <p class="template-description">
-                                Professional resume template with clean design and modern layout
+                                {% if template.name == 'Professional' %}
+                                    Clean and formal design perfect for corporate roles
+                                {% elif template.name == 'Modern' %}
+                                    Contemporary layout with creative elements
+                                {% elif template.name == 'Fresher' %}
+                                    Entry-level focused design for recent graduates
+                                {% else %}
+                                    Professional resume template with modern design
+                                {% endif %}
                             </p>
-                            <button class="btn-template-cta btn_builder_template"
-                                    data-id="{{ template.id }}"
-                                    data-toggle="modal"
-                                    data-target="#createModal">
-                                Use This Template
-                            </button>
+                            <div class="template-actions">
+                                <button class="btn-template-cta" id="btn-template-{{ template.id }}">
+                                    Select Template
+                                </button>
+                            </div>
                         </div>
                     </div>
                 {% endfor %}
+            </div>
+
+            <!-- Selected Template Info -->
+            <div class="selected-template-info" id="selectedTemplateInfo" style="display: none;">
+                <div class="selected-template-card">
+                    <div class="selected-template-content">
+                        <i class="fas fa-check-circle selected-icon"></i>
+                        <div class="selected-template-details">
+                            <h4 id="selectedTemplateName">Template Selected</h4>
+                            <p>You can now proceed to create your resume with this template</p>
+                        </div>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="openCreateModal()">
+                            <i class="fas fa-magic"></i> Create Resume
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </section>

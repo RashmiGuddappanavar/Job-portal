@@ -32,11 +32,13 @@ urlpatterns = [
         include(
             [
                 path("my-applications", EmployeeMyJobsListView.as_view(), name="employee-my-applications"),
+                path("withdraw-application/<int:applicant_id>/", withdraw_application, name="withdraw-application"),
                 path("favorites", FavoriteListView.as_view(), name="employee-favorites"),
             ]
         ),
     ),
     path("apply-job/<int:job_id>/", ApplyJobView.as_view(), name="apply-job"),
+    path("application-success/", ApplicationSuccessView.as_view(), name="application-success"),
     path("jobs/", JobListView.as_view(), name="jobs"),
     path("jobs/category/<slug:slug>/", CategoryJobsView.as_view(), name="category_jobs"),
     path("jobs/<int:id>/", JobDetailsView.as_view(), name="jobs-detail"),

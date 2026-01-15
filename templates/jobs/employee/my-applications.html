@@ -45,6 +45,8 @@
                                     </option>
                                     <option value="3" {% if request.GET.status == "3" %} selected {% endif %}>Rejected
                                     </option>
+                                    <option value="4" {% if request.GET.status == "4" %} selected {% endif %}>Withdrawn
+                                    </option>
                                 </select>
                             </div>
                         </div>
@@ -60,7 +62,7 @@
             </form>
             {% for applicant in applicants %}
                 <div class="job-listing">
-                    <div class="row">
+                    <div class="row align-items-center">
                         <div class="col-md-12 col-lg-6">
                             <div class="row">
                                 <div class="col-2">
@@ -80,12 +82,54 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-10 col-md-3 col-lg-3 ml-auto">
-                            <p>Status: <b>{{ applicant.get_status }}</b></p>
+                        <div class="col-md-6 col-lg-3">
+                            <p class="mb-2">Status: <span class="status-badge status-{{ applicant.status }}">{{ applicant.get_status }}</span></p>
+                            {% if applicant.status == 1 %}
+                                <button type="button" class="btn btn-withdraw btn-sm"
+                                        onclick="confirmWithdraw({{ applicant.id }}, '{{ applicant.job.title|escapejs }}')"
+                                        aria-label="Withdraw application for {{ applicant.job.title }}">
+                                    <i class="fa fa-times"></i> Withdraw
+                                </button>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 col-lg-3 text-right">
+                            <small class="text-muted">Applied {{ applicant.created_at|date:"M d, Y" }}</small>
                         </div>
                     </div>
                 </div>
             {% endfor %}
+            <!-- Withdrawal Confirmation Modal -->
+            <div class="modal fade" id="withdrawModal" tabindex="-1" role="dialog" aria-labelledby="withdrawModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered" role="document">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="withdrawModalLabel">Confirm Withdrawal</h5>
+                            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="text-center mb-3">
+                                <i class="fa fa-exclamation-triangle text-warning" style="font-size: 3rem;"></i>
+                            </div>
+                            <p class="text-center mb-3">
+                                Are you sure you want to withdraw your application for <strong id="withdraw-job-title"></strong>?
+                            </p>
+                            <div class="alert alert-warning">
+                                <i class="fa fa-info-circle"></i>
+                                <strong>Important:</strong> You will no longer be considered for this job. This action cannot be undone.
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                            <button type="button" class="btn btn-danger" id="confirm-withdraw-btn">
+                                <i class="fa fa-times"></i> Yes, Withdraw
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="modal fade" id="myModal">
                 <div class="modal-dialog">
                     <div class="modal-content">
@@ -163,7 +207,143 @@
             $('#myModal').modal('show');
 
             $('.modal-body .comment').html($(this).data('comment'));
-        })
+        });
+
+        // Global variables for withdrawal
+        let currentApplicantId = null;
+
+        // Confirm withdrawal function
+        function confirmWithdraw(applicantId, jobTitle) {
+            currentApplicantId = applicantId;
+            document.getElementById('withdraw-job-title').textContent = jobTitle;
+            $('#withdrawModal').modal('show');
+        }
+
+        // Handle withdrawal confirmation
+        document.getElementById('confirm-withdraw-btn').addEventListener('click', function() {
+            if (!currentApplicantId) return;
+
+            const button = this;
+            const originalText = button.innerHTML;
+
+            // Disable button and show loading state
+            button.disabled = true;
+            button.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Withdrawing...';
+
+            // Get CSRF token
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            // Send AJAX request with CSRF token in headers and as form data
+            const formData = new FormData();
+            formData.append('csrfmiddlewaretoken', csrfToken);
+
+            fetch(`/en/jobs/employee/withdraw-application/${currentApplicantId}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken
+                },
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    // Handle HTTP errors
+                    if (response.status === 404) {
+                        throw new Error('Application not found.');
+                    } else if (response.status === 400) {
+                        throw new Error('Invalid request.');
+                    } else {
+                        throw new Error('Server error occurred.');
+                    }
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (data.success) {
+                    // Close modal
+                    $('#withdrawModal').modal('hide');
+
+                    // Show success message
+                    showAlert('success', data.message);
+
+                    // Update the UI immediately instead of reloading
+                    updateApplicationStatus(data.applicant_id);
+
+                    // Reset currentApplicantId
+                    currentApplicantId = null;
+                } else {
+                    // Show specific error message from backend
+                    showAlert('error', data.message || 'Failed to withdraw application.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                // Show user-friendly error message
+                let errorMessage = 'An error occurred. Please try again.';
+                if (error.message) {
+                    errorMessage = error.message;
+                }
+                showAlert('error', errorMessage);
+            })
+            .finally(() => {
+                // Re-enable button
+                button.disabled = false;
+                button.innerHTML = originalText;
+            });
+        });
+
+        // Function to update application status in UI
+        function updateApplicationStatus(applicantId) {
+            // Find the application card
+            const applicationCards = document.querySelectorAll('.job-listing');
+            applicationCards.forEach(card => {
+                // Find the withdraw button in this card
+                const withdrawBtn = card.querySelector('.btn-withdraw');
+                if (withdrawBtn && withdrawBtn.getAttribute('onclick').includes(`confirmWithdraw(${applicantId},`)) {
+                    // Update status badge
+                    const statusBadge = card.querySelector('.status-badge');
+                    if (statusBadge) {
+                        statusBadge.className = 'status-badge status-4';
+                        statusBadge.textContent = 'Withdrawn';
+                    }
+
+                    // Remove the withdraw button
+                    withdrawBtn.remove();
+
+                    // Optional: Add visual indication that it's withdrawn
+                    card.style.opacity = '0.7';
+                    card.style.pointerEvents = 'none';
+                }
+            });
+        }
+
+        // Helper function to show alerts
+        function showAlert(type, message) {
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.alert-dismissible');
+            existingAlerts.forEach(alert => alert.remove());
+
+            // Create alert element
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+            alertDiv.setAttribute('role', 'alert');
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            `;
+
+            // Insert at top of container
+            const container = document.querySelector('.container');
+            container.insertBefore(alertDiv, container.firstChild);
+
+            // Auto-dismiss after 5 seconds
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    $(alertDiv).alert('close');
+                }
+            }, 5000);
+        }
     </script>
 
 {% endblock %}

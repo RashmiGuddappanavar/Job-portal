@@ -60,8 +60,12 @@ class Applicant(models.Model):
             return "Pending"
         elif self.status == 2:
             return "Accepted"
-        else:
+        elif self.status == 3:
             return "Rejected"
+        elif self.status == 4:
+            return "Withdrawn"
+        else:
+            return "Unknown"
 
 
 class Favorite(models.Model):
