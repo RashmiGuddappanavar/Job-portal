@@ -2,6 +2,7 @@ import os
 from google.generativeai import GenerativeModel
 from config import settings
 
+
 def call_small_llm_text(prompt: str, timeout=10):
     """
     Simple text-only LLM call for non-critical heuristic tasks like bullet optimization.

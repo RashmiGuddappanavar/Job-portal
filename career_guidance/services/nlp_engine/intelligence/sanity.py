@@ -4,10 +4,10 @@ def sanity_check_role_baseline(rb: dict):
     for w in rb.get("weights", {}).values():
         val = w
         try:
-           val = int(val)
+            val = int(val)
         except:
-           return False, "weights must be integers"
-           
+            return False, "weights must be integers"
+
         if not (1 <= val <= 5):
             return False, "weights must be in 1..5"
     return True, None

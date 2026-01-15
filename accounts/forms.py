@@ -10,7 +10,12 @@ GENDER_CHOICES = (("male", "Male"), ("female", "Female"))
 class EmployeeRegistrationForm(UserCreationForm):
     full_name = forms.CharField(required=True, label="Full Name")
     mobile_number = forms.CharField(required=True, label="Mobile Number", max_length=15)
-    work_status = forms.ChoiceField(choices=[('experienced', 'Experienced'), ('fresher', 'Fresher')], widget=forms.RadioSelect, required=True, label="Work Status")
+    work_status = forms.ChoiceField(
+        choices=[("experienced", "Experienced"), ("fresher", "Fresher")],
+        widget=forms.RadioSelect,
+        required=True,
+        label="Work Status",
+    )
     receive_updates = forms.BooleanField(required=False, label="Receive updates via Email / WhatsApp")
 
     def __init__(self, *args, **kwargs):
@@ -36,9 +41,9 @@ class EmployeeRegistrationForm(UserCreationForm):
     def save(self, commit=True):
         user = super(UserCreationForm, self).save(commit=False)
         full_name = self.cleaned_data.get("full_name")
-        names = full_name.split(' ', 1)
+        names = full_name.split(" ", 1)
         user.first_name = names[0]
-        user.last_name = names[1] if len(names) > 1 else ''
+        user.last_name = names[1] if len(names) > 1 else ""
         user.mobile_number = self.cleaned_data.get("mobile_number")
         user.work_status = self.cleaned_data.get("work_status")
         user.role = "employee"

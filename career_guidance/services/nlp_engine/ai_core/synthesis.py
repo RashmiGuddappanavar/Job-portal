@@ -6,6 +6,7 @@ from pathlib import Path
 
 SCHEMA_PATH = settings.BASE_DIR / "schemas" / "roadmap.schema.json"
 
+
 def generate_roadmap(role, missing_skills, time_commitment):
     """
     Generates a structured career roadmap using the hardened LLM client.
@@ -29,7 +30,7 @@ def generate_roadmap(role, missing_skills, time_commitment):
       ]
     }}
     """
-    
+
     try:
         return call_llm_with_schema(prompt, SCHEMA_PATH)
     except Exception as e:
@@ -39,8 +40,8 @@ def generate_roadmap(role, missing_skills, time_commitment):
                 {
                     "phase_name": "Emergency Recovery Plan",
                     "duration": "Immediate",
-                    "topics": [f"Focus on: {', '.join(missing_skills)}", "Consult official documentation"]
+                    "topics": [f"Focus on: {', '.join(missing_skills)}", "Consult official documentation"],
                 }
             ],
-            "error": str(e)
+            "error": str(e),
         }

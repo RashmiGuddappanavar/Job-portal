@@ -6,6 +6,7 @@ from utils.ai_bridge import call_llm_with_schema
 EXPLORATION_SCHEMA = settings.BASE_DIR / "schemas" / "exploration.schema.json"
 PROJECTS_SCHEMA = settings.BASE_DIR / "schemas" / "projects.schema.json"
 
+
 def suggest_exploration(skills: List[str], interests: List[str]) -> Dict[str, Any]:
     """
     Generates adjacent interests and opportunities.
@@ -34,6 +35,7 @@ def suggest_exploration(skills: List[str], interests: List[str]) -> Dict[str, An
         return call_llm_with_schema(prompt, str(EXPLORATION_SCHEMA))
     except Exception as e:
         return {"nearby_interests": [], "opportunities": [], "error": str(e)}
+
 
 def generate_projects(skills: List[str], ambition: str) -> Dict[str, Any]:
     """

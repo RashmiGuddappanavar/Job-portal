@@ -12,21 +12,21 @@ def gap_analysis(user_skills_input, role_requirements_input):
             user_lower = {s["name"].lower() for s in user_skills_input}
         else:
             user_lower = {s.lower() for s in user_skills_input}
-            
+
     # 2. Extract Role Skills
-    role_skills_map = {} # lower -> original
-    
+    role_skills_map = {}  # lower -> original
+
     if isinstance(role_requirements_input, list):
         for s in role_requirements_input:
             role_skills_map[s.lower()] = s
     elif isinstance(role_requirements_input, dict):
         for s in role_requirements_input.keys():
             role_skills_map[s.lower()] = s
-            
+
     # 3. Find Missing
     missing = []
     for s_lower, s_original in role_skills_map.items():
         if s_lower not in user_lower:
             missing.append(s_original)
-            
+
     return missing

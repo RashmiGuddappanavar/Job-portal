@@ -17,7 +17,7 @@ class Job(models.Model):
     description = models.TextField()
     location = models.CharField(max_length=150)
     type = models.CharField(choices=JOB_TYPE, max_length=10)
-    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name='jobs')
+    category = models.ForeignKey(Category, on_delete=models.CASCADE, related_name="jobs")
     last_date = models.DateTimeField()
     company_name = models.CharField(max_length=100)
     company_description = models.CharField(max_length=300)

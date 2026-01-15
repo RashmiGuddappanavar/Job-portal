@@ -104,17 +104,17 @@ CHANNEL_LAYERS = {
 # ============================================================================
 
 # Email settings
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'  # Temporarily use console backend
+EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"  # Temporarily use console backend
 # EMAIL_BACKEND = 'django_celery_email.backends.CeleryEmailBackend'
-EMAIL_HOST = env('EMAIL_HOST', default='smtp.gmail.com')
-EMAIL_PORT = env('EMAIL_PORT', default=587)
-EMAIL_USE_TLS = env('EMAIL_USE_TLS', default=True)
-EMAIL_HOST_USER = env('EMAIL_HOST_USER', default='')
-EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD', default='')
-DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL', default='noreply@yoursite.com')
+EMAIL_HOST = env("EMAIL_HOST", default="smtp.gmail.com")
+EMAIL_PORT = env("EMAIL_PORT", default=587)
+EMAIL_USE_TLS = env("EMAIL_USE_TLS", default=True)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="noreply@yoursite.com")
 
 # Email templates and settings
-EMAIL_SUBJECT_PREFIX = '[HR System] '
+EMAIL_SUBJECT_PREFIX = "[HR System] "
 EMAIL_TIMEOUT = 60
 
 # Database
@@ -362,11 +362,11 @@ if ENABLE_PROMETHEUS:
 # ============================================================================
 
 # Celery settings
-CELERY_BROKER_URL = 'redis://localhost:6379/0'  # Redis as message broker
-CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'  # Redis as result backend
-CELERY_ACCEPT_CONTENT = ['json']
-CELERY_TASK_SERIALIZER = 'json'
-CELERY_RESULT_SERIALIZER = 'json'
+CELERY_BROKER_URL = "redis://localhost:6379/0"  # Redis as message broker
+CELERY_RESULT_BACKEND = "redis://localhost:6379/0"  # Redis as result backend
+CELERY_ACCEPT_CONTENT = ["json"]
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
 CELERY_TIMEZONE = TIME_ZONE
 
 # Celery Beat settings (periodic tasks)

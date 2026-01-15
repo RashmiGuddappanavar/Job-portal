@@ -1,12 +1,24 @@
 import re
 from typing import List, Dict
 
-HEDGING_WORDS = ["maybe","kind of","somewhat","a bit","possibly","helped","assisted","familiar with"]
+HEDGING_WORDS = ["maybe", "kind of", "somewhat", "a bit", "possibly", "helped", "assisted", "familiar with"]
 PASSIVE_PATTERN = re.compile(r"\b(was|were|is|are|been|being)\b\s+\w+ed\b", re.I)
-NUMERIC_RE = re.compile(r'\b\d+%?|\b\d+\s+(?:hours|days|users|clients|transactions|months|years)\b', re.I)
-STRONG_VERBS = ["built","led","improved","developed","reduced","increased","implemented","designed","deployed","optimized"]
+NUMERIC_RE = re.compile(r"\b\d+%?|\b\d+\s+(?:hours|days|users|clients|transactions|months|years)\b", re.I)
+STRONG_VERBS = [
+    "built",
+    "led",
+    "improved",
+    "developed",
+    "reduced",
+    "increased",
+    "implemented",
+    "designed",
+    "deployed",
+    "optimized",
+]
 
-def score_sentence_strength(sent: str, detected_skills: List[str], top_role_skills: List[str]=None) -> Dict:
+
+def score_sentence_strength(sent: str, detected_skills: List[str], top_role_skills: List[str] = None) -> Dict:
     sent_low = sent.lower()
     score = 1.0
     reasons = []

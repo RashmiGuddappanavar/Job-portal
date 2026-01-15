@@ -13,11 +13,17 @@ class User(AbstractUser):
     username = None
     role = models.CharField(max_length=12, error_messages={"required": "Role must be provided"})
     gender = models.CharField(max_length=10, blank=True, null=True, default="", choices=GENDER_CHOICES)
-    mobile_number = models.CharField(max_length=15, blank=True, null=True, default='')
-    work_status = models.CharField(max_length=20, blank=True, null=True, default='', choices=[
-        ('experienced', 'Experienced'),
-        ('fresher', 'Fresher'),
-    ])
+    mobile_number = models.CharField(max_length=15, blank=True, null=True, default="")
+    work_status = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True,
+        default="",
+        choices=[
+            ("experienced", "Experienced"),
+            ("fresher", "Fresher"),
+        ],
+    )
     email = models.EmailField(
         unique=True, blank=False, error_messages={"unique": "A user with that email already exists."}
     )

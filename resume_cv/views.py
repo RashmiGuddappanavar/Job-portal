@@ -9,9 +9,11 @@ from django.shortcuts import render, redirect
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.generic import ListView
+
 try:
     from weasyprint import HTML, CSS
     from weasyprint.text.fonts import FontConfiguration
+
     WEASY_AVAILABLE = True
 except Exception:
     HTML = None
@@ -132,9 +134,7 @@ class UserResumeListView(ListView):
 @user_is_employee
 def download_resume(request, id):
     if not WEASY_AVAILABLE:
-        return HttpResponse(
-            "PDF generation unavailable (missing WeasyPrint system libraries)", status=503
-        )
+        return HttpResponse("PDF generation unavailable (missing WeasyPrint system libraries)", status=503)
     resume = ResumeCv.objects.get(id=id)
     if resume:
         # Font is not working in pdf

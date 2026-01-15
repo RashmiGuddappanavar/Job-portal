@@ -14,13 +14,11 @@ from channels.routing import ProtocolTypeRouter, URLRouter
 from channels.auth import AuthMiddlewareStack
 import hr_system.routing
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'jobs.settings')
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "jobs.settings")
 
-application = ProtocolTypeRouter({
-    "http": get_asgi_application(),
-    "websocket": AuthMiddlewareStack(
-        URLRouter(
-            hr_system.routing.websocket_urlpatterns
-        )
-    ),
-})
+application = ProtocolTypeRouter(
+    {
+        "http": get_asgi_application(),
+        "websocket": AuthMiddlewareStack(URLRouter(hr_system.routing.websocket_urlpatterns)),
+    }
+)

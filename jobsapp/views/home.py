@@ -11,6 +11,7 @@ from ..decorators import user_is_employee
 from ..forms import ApplyJobForm
 from ..models import Applicant, Favorite, Job
 from categories.models import Category
+
 # from hr_system.models import Job as HRJob  # Import HR system Job model - commented out for local dev
 
 
@@ -20,14 +21,14 @@ class HomeView(ListView):
     context_object_name = "jobs"
 
     def get_queryset(self):
-        return self.model.objects.unfilled().order_by('-created_at')[:6]
+        return self.model.objects.unfilled().order_by("-created_at")[:6]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         # Get trending jobs (recently posted)
         context["trendings"] = self.model.objects.filter(
             created_at__gte=timezone.now() - timezone.timedelta(days=30)
-        ).order_by('-created_at')[:3]
+        ).order_by("-created_at")[:3]
         return context
 
 
@@ -52,13 +53,13 @@ class SearchView(ListView):
             queryset = queryset.filter(location__icontains=location)
 
         # If no filters applied, return all unfilled jobs (default behavior)
-        return queryset.order_by('-created_at')
+        return queryset.order_by("-created_at")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         # Preserve search values in form
-        context['search_position'] = self.request.GET.get("position", "")
-        context['search_location'] = self.request.GET.get("location", "")
+        context["search_position"] = self.request.GET.get("position", "")
+        context["search_location"] = self.request.GET.get("location", "")
         return context
 
 
@@ -72,18 +73,42 @@ class JobListView(ListView):
         queryset = self.model.objects.unfilled()
 
         # Filter by category if provided
-        category = self.request.GET.get('category', '').strip()
+        category = self.request.GET.get("category", "").strip()
         if category:
             # Category-job mapping for professional filtering
             category_mappings = {
-                'it': ['Software Engineer', 'Developer', 'Programmer', 'IT', 'Technology', 'Web', 'Mobile', 'Backend', 'Frontend'],
-                'data-science': ['Data Scientist', 'Data Analyst', 'Analytics', 'Machine Learning', 'ML', 'AI', 'Data Science'],
-                'testing': ['QA', 'Quality Assurance', 'Tester', 'Testing', 'Test Engineer', 'Automation'],
-                'engineering': ['Engineer', 'Engineering', 'Mechanical', 'Electrical', 'Civil', 'Chemical'],
-                'operations': ['Operations', 'Operations Manager', 'Operations Lead', 'DevOps', 'Site Reliability'],
-                'customer-support': ['Customer Support', 'Support', 'Customer Service', 'Help Desk', 'Technical Support'],
-                'design': ['Designer', 'UX', 'UI', 'Design', 'Graphic', 'Creative', 'Visual'],
-                'consulting': ['Consultant', 'Consulting', 'Advisory', 'Strategy', 'Management Consultant']
+                "it": [
+                    "Software Engineer",
+                    "Developer",
+                    "Programmer",
+                    "IT",
+                    "Technology",
+                    "Web",
+                    "Mobile",
+                    "Backend",
+                    "Frontend",
+                ],
+                "data-science": [
+                    "Data Scientist",
+                    "Data Analyst",
+                    "Analytics",
+                    "Machine Learning",
+                    "ML",
+                    "AI",
+                    "Data Science",
+                ],
+                "testing": ["QA", "Quality Assurance", "Tester", "Testing", "Test Engineer", "Automation"],
+                "engineering": ["Engineer", "Engineering", "Mechanical", "Electrical", "Civil", "Chemical"],
+                "operations": ["Operations", "Operations Manager", "Operations Lead", "DevOps", "Site Reliability"],
+                "customer-support": [
+                    "Customer Support",
+                    "Support",
+                    "Customer Service",
+                    "Help Desk",
+                    "Technical Support",
+                ],
+                "design": ["Designer", "UX", "UI", "Design", "Graphic", "Creative", "Visual"],
+                "consulting": ["Consultant", "Consulting", "Advisory", "Strategy", "Management Consultant"],
             }
 
             # Get the keywords for the selected category
@@ -91,12 +116,13 @@ class JobListView(ListView):
             if keywords:
                 # Create a Q object for case-insensitive title matching
                 from django.db.models import Q
+
                 title_filter = Q()
                 for keyword in keywords:
                     title_filter |= Q(title__icontains=keyword)
 
                 # Also check category field if it exists
-                if hasattr(self.model, 'category'):
+                if hasattr(self.model, "category"):
                     category_filter = Q()
                     for keyword in keywords:
                         category_filter |= Q(category__icontains=keyword)
@@ -109,7 +135,7 @@ class JobListView(ListView):
     def get_context_data(self, **kwargs):
         data = super().get_context_data(**kwargs)
         data["total_jobs"] = self.get_queryset().count()
-        data["active_category"] = self.request.GET.get('category', '').strip()
+        data["active_category"] = self.request.GET.get("category", "").strip()
         return data
 
 
@@ -146,23 +172,25 @@ class ApplicationSuccessView(TemplateView):
         context = super().get_context_data(**kwargs)
 
         # Get application data from session or URL parameters
-        job_title = self.request.GET.get('job_title', 'Job Position')
-        company_name = self.request.GET.get('company_name', 'Company Name')
+        job_title = self.request.GET.get("job_title", "Job Position")
+        company_name = self.request.GET.get("company_name", "Company Name")
 
         # HR Contact details (in production, this would come from the job/company data)
         hr_contact = {
-            'name': 'John Smith',
-            'role': 'HR Manager',
-            'message': 'HR will contact you soon',
-            'email': 'hr@company.com',
-            'phone': '+91-9876543210'
+            "name": "John Smith",
+            "role": "HR Manager",
+            "message": "HR will contact you soon",
+            "email": "hr@company.com",
+            "phone": "+91-9876543210",
         }
 
-        context.update({
-            'job_title': job_title,
-            'company_name': company_name,
-            'hr_contact': hr_contact,
-        })
+        context.update(
+            {
+                "job_title": job_title,
+                "company_name": company_name,
+                "hr_contact": hr_contact,
+            }
+        )
 
         return context
 
@@ -217,19 +245,16 @@ class CategoryJobsView(ListView):
 
     def get_queryset(self):
         # Get category by slug from URL
-        category_slug = self.kwargs.get('slug')
+        category_slug = self.kwargs.get("slug")
         self.category = get_object_or_404(Category, slug=category_slug)
 
         # Filter jobs by category and ensure they're not filled
-        return self.model.objects.filter(
-            category=self.category,
-            filled=False
-        ).order_by('-created_at')
+        return self.model.objects.filter(category=self.category, filled=False).order_by("-created_at")
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['category'] = self.category
-        context['total_jobs'] = self.get_queryset().count()
+        context["category"] = self.category
+        context["total_jobs"] = self.get_queryset().count()
         return context
 
 

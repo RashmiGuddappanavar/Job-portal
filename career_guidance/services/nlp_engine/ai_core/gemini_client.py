@@ -10,10 +10,12 @@ from utils.logging_config import logger
 
 MAX_RETRIES = 2
 
+
 def get_genai_model():
     """Lazy load GenAI to avoid import conflicts and configure it."""
     try:
         import google.generativeai as genai
+
         if settings.GEMINI_API_KEY:
             genai.configure(api_key=settings.GEMINI_API_KEY)
         else:
@@ -26,6 +28,7 @@ def get_genai_model():
         logger.error(f"Failed to initialize GenAI: {e}")
         raise
 
+
 def call_llm_with_schema(prompt: str, schema_path: str, timeout: int = 15) -> Dict[str, Any]:
     """
     Call LLM, extract first balanced JSON, validate against schema.
@@ -37,18 +40,18 @@ def call_llm_with_schema(prompt: str, schema_path: str, timeout: int = 15) -> Di
         model = get_genai_model()
     except Exception as e:
         raise RuntimeError(f"Model initialization failed: {e}")
-    
+
     attempt = 0
     last_err = None
-    
+
     while attempt <= MAX_RETRIES:
         attempt += 1
         try:
             logger.debug(f"LLM Call Attempt {attempt}/{MAX_RETRIES+1}")
-            
+
             resp = model.generate_content(prompt)
             raw = resp.text
-            
+
             # Parse
             try:
                 obj = safe_load_json_from_text(raw)
@@ -59,10 +62,10 @@ def call_llm_with_schema(prompt: str, schema_path: str, timeout: int = 15) -> Di
                 logger.warning(f"LLM Response Parse Failed: {e}")
                 time.sleep(1)
                 continue
-            
+
             # Validate
             try:
-                with open(schema_path, "r", encoding='utf-8') as f:
+                with open(schema_path, "r", encoding="utf-8") as f:
                     schema = json.load(f)
             except Exception as e:
                 raise RuntimeError(f"Failed to load user schema at {schema_path}: {e}")
@@ -70,14 +73,14 @@ def call_llm_with_schema(prompt: str, schema_path: str, timeout: int = 15) -> Di
             ok, err = validate_json(obj, schema)
             if ok:
                 return obj
-                
+
             last_err = f"Validation error: {err}"
             logger.warning(f"LLM Schema Validation Failed: {err}")
-            
+
         except Exception as e:
             last_err = f"LLM error: {str(e)}"
             logger.error(f"LLM error: {e}")
-            
-        time.sleep(1) # Backoff
-        
+
+        time.sleep(1)  # Backoff
+
     raise RuntimeError(f"LLM failed after {MAX_RETRIES+1} attempts. Last error: {last_err}")
