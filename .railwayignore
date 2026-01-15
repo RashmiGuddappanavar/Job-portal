@@ -1,0 +1,54 @@
+# Development files
+.env.dev.sample
+.env.prod.example
+db.sqlite3
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+.vscode/
+.venv/
+venv/
+env/
+
+# Documentation
+*.md
+README.md
+DEPLOYMENT_GUIDE.md
+DOCUMENTATION_INDEX.md
+
+# Testing
+tests/
+*_test.py
+test_*.py
+admin_login_test.py
+admin_login_test2.py
+test_admin_login.py
+
+# Docker development
+docker-compose.yml
+docker-compose.dev.yml
+Dockerfile
+
+# CI/CD
+Jenkinsfile
+.github/
+
+# Local development
+.pre-commit-config.yaml
+Makefile
+run_test.bat
+Procfile.windows
+
+# Screenshots and media
+screenshots/
+media/
+
+# Deployment scripts (keep only prod ones)
+deployment/jenkins_deploy_prod.sh
+deployment/jenkins_deploy_prod_docker.sh
+
+# Windows specific
+*.exe
+*.bat
