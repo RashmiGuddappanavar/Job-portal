@@ -1,0 +1,51 @@
+{% extends 'emails/base_email.html' %}
+
+{% block email_content %}
+<h2>Interview Scheduled</h2>
+
+<div class="highlight">
+    Congratulations! Your interview for <strong>{{ job.title }}</strong> at <strong>{{ company.name }}</strong> has been scheduled.
+</div>
+
+<p>Dear {{ candidate.get_full_name }},</p>
+
+<p>Great news! Your application has progressed to the interview stage. Here are the details:</p>
+
+<ul>
+    <li><strong>Position:</strong> {{ job.title }}</li>
+    <li><strong>Company:</strong> {{ company.name }}</li>
+    <li><strong>Interview Date:</strong> {{ interview.interview_date|date:"l, F j, Y" }}</li>
+    <li><strong>Interview Time:</strong> {{ interview.interview_date|date:"g:i A" }}</li>
+    <li><strong>Interview Type:</strong> {{ interview.interview_type|title }}</li>
+    {% if interview.meeting_link %}
+    <li><strong>Meeting Link:</strong> <a href="{{ interview.meeting_link }}">{{ interview.meeting_link }}</a></li>
+    {% endif %}
+</ul>
+
+{% if interview.description %}
+<p><strong>Additional Information:</strong></p>
+<div class="highlight">
+    {{ interview.description }}
+</div>
+{% endif %}
+
+<p><strong>Preparation Tips:</strong></p>
+<ul>
+    <li>Test your audio/video equipment beforehand</li>
+    <li>Prepare questions to ask the interviewer</li>
+    <li>Research the company and role</li>
+    <li>Have your resume and portfolio ready</li>
+</ul>
+
+<div style="text-align: center; margin: 30px 0;">
+    {% if interview.meeting_link %}
+        <a href="{{ interview.meeting_link }}" class="btn">Join Interview</a>
+    {% endif %}
+    <a href="#" class="btn">View Application</a>
+</div>
+
+<p>We wish you the best of luck with your interview!</p>
+
+<p>Best regards,<br>
+{{ company.name }} Recruitment Team</p>
+{% endblock %}

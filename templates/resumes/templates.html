@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}
+    Create Your Resume
+{% endblock %}
+
+{% block styles %}
+    <link rel="stylesheet" href="{% static 'css/templates.css' %}"/>
+{% endblock %}
+
+{% block content %}
+
+    <!-- Professional ResumeCV Creation Section -->
+    <section class="resume-cv-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-10">
+                    <div class="resume-cv-card">
+                        <div class="row g-0">
+
+                            <!-- Left Column: Resume Creation Form -->
+                            <div class="col-lg-6">
+                                <div class="resume-cv-form-container">
+                                    <div class="resume-cv-header">
+                                        <h1 class="resume-cv-main-heading">Create Your Professional Resume</h1>
+                                        <p class="resume-cv-subtitle">Build an ATS-friendly resume and get AI-powered career insights</p>
+                                    </div>
+
+                                    <!-- Resume Upload Section -->
+                                    <div class="resume-upload-section">
+                                        <div class="upload-area" id="uploadArea">
+                                            <div class="upload-icon">
+                                                <i class="fas fa-cloud-upload-alt"></i>
+                                            </div>
+                                            <div class="upload-text">
+                                                <h5>Upload Your Resume</h5>
+                                                <p>PDF, DOC, or DOCX (Max 5MB)</p>
+                                            </div>
+                                            <input type="file" id="resumeFile" name="resume" accept=".pdf,.doc,.docx" hidden>
+                                            <button type="button" class="btn btn-outline-primary upload-btn" onclick="document.getElementById('resumeFile').click()">
+                                                <i class="fas fa-folder-open"></i> Choose File
+                                            </button>
+                                        </div>
+                                        <div class="uploaded-file" id="uploadedFile" style="display: none;">
+                                            <div class="file-info">
+                                                <i class="fas fa-file-alt"></i>
+                                                <span id="fileName"></span>
+                                                <button type="button" class="btn btn-sm btn-outline-danger remove-file" onclick="removeFile()">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Quick Form Fields -->
+                                    <div class="resume-quick-form">
+                                        <div class="form-row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="fullName" class="form-label">
+                                                        <i class="fas fa-user"></i> Full Name
+                                                    </label>
+                                                    <input type="text" class="form-control" id="fullName" placeholder="John Doe">
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="currentRole" class="form-label">
+                                                        <i class="fas fa-briefcase"></i> Current Role
+                                                    </label>
+                                                    <input type="text" class="form-control" id="currentRole" placeholder="Software Engineer">
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="form-row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="experience" class="form-label">
+                                                        <i class="fas fa-calendar-alt"></i> Experience (Years)
+                                                    </label>
+                                                    <select class="form-control" id="experience">
+                                                        <option value="">Select experience</option>
+                                                        <option value="0">Fresher (0 years)</option>
+                                                        <option value="1">1+ years</option>
+                                                        <option value="2">2+ years</option>
+                                                        <option value="3">3+ years</option>
+                                                        <option value="5">5+ years</option>
+                                                        <option value="7">7+ years</option>
+                                                        <option value="10">10+ years</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="keySkills" class="form-label">
+                                                        <i class="fas fa-star"></i> Key Skills
+                                                    </label>
+                                                    <input type="text" class="form-control" id="keySkills" placeholder="Python, Django, React">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Primary CTA Button -->
+                                    <div class="resume-cv-actions">
+                                        <button type="button" class="btn btn-primary btn-lg resume-generate-btn" onclick="generateResume()">
+                                            <i class="fas fa-magic"></i> Generate Resume
+                                        </button>
+                                        <p class="resume-help-text">
+                                            <i class="fas fa-info-circle"></i>
+                                            AI-powered analysis included with every resume
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Right Column: Benefits & Features -->
+                            <div class="col-lg-6">
+                                <div class="resume-cv-benefits">
+                                    <div class="benefits-header">
+                                        <h3>Why Choose Our Resume Builder?</h3>
+                                        <p>Professional tools designed for job seekers</p>
+                                    </div>
+
+                                    <div class="benefits-list">
+                                        <div class="benefit-item">
+                                            <div class="benefit-icon">
+                                                <i class="fas fa-robot"></i>
+                                            </div>
+                                            <div class="benefit-content">
+                                                <h5>AI Skill Analysis</h5>
+                                                <p>Get personalized recommendations to improve your resume</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="benefit-item">
+                                            <div class="benefit-icon">
+                                                <i class="fas fa-search"></i>
+                                            </div>
+                                            <div class="benefit-content">
+                                                <h5>ATS-Friendly Format</h5>
+                                                <p>Optimized for applicant tracking systems used by employers</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="benefit-item">
+                                            <div class="benefit-icon">
+                                                <i class="fas fa-briefcase"></i>
+                                            </div>
+                                            <div class="benefit-content">
+                                                <h5>Job-Ready Templates</h5>
+                                                <p>Professionally designed templates that stand out</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="benefit-item">
+                                            <div class="benefit-icon">
+                                                <i class="fas fa-download"></i>
+                                            </div>
+                                            <div class="benefit-content">
+                                                <h5>Instant Download</h5>
+                                                <p>Get your resume in PDF format immediately</p>
+                                            </div>
+                                        </div>
+
+                                        <div class="benefit-item">
+                                            <div class="benefit-icon">
+                                                <i class="fas fa-shield-alt"></i>
+                                            </div>
+                                            <div class="benefit-content">
+                                                <h5>Secure & Private</h5>
+                                                <p>Your data is encrypted and never shared</p>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Trust Indicators -->
+                                    <div class="trust-indicators">
+                                        <div class="trust-item">
+                                            <div class="trust-number">50,000+</div>
+                                            <div class="trust-label">Resumes Created</div>
+                                        </div>
+                                        <div class="trust-item">
+                                            <div class="trust-number">95%</div>
+                                            <div class="trust-label">Success Rate</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resume Templates Section (Optional - Keep if needed) -->
+    <section class="resume-templates-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-12 text-center">
+                    <h2 class="section-heading">Choose Your Template</h2>
+                    <p class="section-subtitle">Select from our professionally designed resume templates</p>
+                </div>
+            </div>
+            <div class="templates-grid">
+                {% for template in templates %}
+                    <div class="template-card">
+                        <div class="template-image-container">
+                            <img src="{{ template.thumbnail.url }}"
+                                 alt="{{ template.name }}"
+                                 class="template-image"
+                                 onerror="this.src='{% static 'img/resume-placeholder.jpg' %}'">
+                            <div class="template-overlay">
+                                <span class="template-badge">Free</span>
+                            </div>
+                        </div>
+                        <div class="template-content">
+                            <h3 class="template-name">{{ template.name }}</h3>
+                            <p class="template-description">
+                                Professional resume template with clean design and modern layout
+                            </p>
+                            <button class="btn-template-cta btn_builder_template"
+                                    data-id="{{ template.id }}"
+                                    data-toggle="modal"
+                                    data-target="#createModal">
+                                Use This Template
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Resume Creation Modal -->
+    <div class="modal fade resume-modal" id="createModal" tabindex="-1" role="dialog" aria-labelledby="createModalLabel"
+         aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content resume-modal-content">
+                <div class="modal-header resume-modal-header">
+                    <h5 class="modal-title resume-modal-title" id="createModalLabel">Create New Resume</h5>
+                    <button type="button" class="close resume-modal-close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form id="resumeCreateForm" action="{% url 'resume_cv:create' %}" method="post">
+                    {% csrf_token %}
+                    <div class="modal-body resume-modal-body">
+                        <div class="form-group resume-form-group">
+                            <input type="number" class="form-control" name="template" hidden required
+                                   id="template_id_builder">
+                            <label for="page-name" class="resume-form-label">Resume Name:</label>
+                            <input type="text" class="form-control resume-form-input" name="name" required="" id="page-name"
+                                   placeholder="e.g., John Doe Resume">
+                        </div>
+                    </div>
+                    <div class="modal-footer resume-modal-footer">
+                        <button type="button" class="btn btn-secondary resume-btn-secondary" data-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary resume-btn-primary" id="saveandbuilder">
+                            <i class="fas fa-magic"></i> Create & Edit Resume
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'emails/base_email.html' %}
+
+{% block email_content %}
+<h2>New Application Received</h2>
+
+<div class="highlight">
+    <strong>{{ candidate.get_full_name }}</strong> has applied for the position of <strong>{{ job.title }}</strong> at <strong>{{ company.name }}</strong>.
+</div>
+
+<p>Dear {{ employer.user.get_full_name }},</p>
+
+<p>A new candidate has applied for your job posting. Here are the details:</p>
+
+<ul>
+    <li><strong>Candidate:</strong> {{ candidate.get_full_name }}</li>
+    <li><strong>Email:</strong> {{ candidate.email }}</li>
+    <li><strong>Job Position:</strong> {{ job.title }}</li>
+    <li><strong>Company:</strong> {{ company.name }}</li>
+    <li><strong>Applied Date:</strong> {{ application.applied_date|date:"F j, Y \a\t g:i A" }}</li>
+</ul>
+
+{% if application.cover_letter %}
+<p><strong>Cover Letter Preview:</strong></p>
+<div class="highlight">
+    {{ application.cover_letter|truncatechars:300 }}
+</div>
+{% endif %}
+
+<p>Please review the application and update the status accordingly.</p>
+
+<div style="text-align: center; margin: 30px 0;">
+    <a href="#" class="btn">View Application</a>
+    <a href="#" class="btn">View All Applications</a>
+</div>
+
+<p>Best regards,<br>
+HR Management System</p>
+{% endblock %}

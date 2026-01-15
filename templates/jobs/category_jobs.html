@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load is_favorited %}
+
+{% block title %}
+    {{ category.name }} Jobs - ApniJob
+{% endblock %}
+
+{% block content %}
+
+    <!-- Category Header Section -->
+    <section class="job-form-section job-form-section--compressed category-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <h4 class="heading category-main-heading">{{ category.name }}</h4>
+                    <p class="category-description">{{ category.description }}</p>
+                    <p class="category-stats">We have found <span class="accent">{{ total_jobs }}</span> {{ category.name|lower }} job{{ total_jobs|pluralize }} available</p>
+
+                    <!-- Back to All Jobs Button -->
+                    <div class="category-navigation">
+                        <a href="{% url 'jobs:jobs' %}" class="btn btn-outline-white-primary">
+                            <i class="fa fa-arrow-left"></i> View All Jobs
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Category Jobs Listing Section -->
+    <section class="jobs-listing-section category-jobs-section">
+        <div class="container">
+            {% if jobs %}
+                <div class="jobs-list">
+                    {% for job in jobs %}
+                        <div class="job-listing job-listing-card">
+                            <div class="row align-items-center">
+                                <div class="col-md-12 col-lg-6">
+                                    <div class="row align-items-center">
+                                        <div class="col-2">
+                                            <img src="{% static 'img/indian-professional-1.jpg' %}"
+                                                 alt="company image " class="img-fluid job-company-logo" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                        </div>
+                                        <div class="col-10">
+                                            <h4 class="job__title listing-job-title">
+                                                <a href="{% url 'jobs:jobs-detail' job.id %}">{{ job.title }}</a>
+                                            </h4>
+                                            <p class="job__company listing-company-name">
+                                                {{ job.company_name }}
+                                            </p>
+                                            <div class="job-listing-tags">
+                                                {% for tag in job.tags.all %}
+                                                    <span class="badge badge-secondary listing-tag">{{ tag.name }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-10 col-md-3 col-lg-2 ml-auto listing-location">
+                                    <i class="fa fa-map-marker job__location"></i>
+                                    {{ job.location }}
+                                </div>
+                                <div class="col-10 col-md-3 col-lg-2 ml-auto listing-type">
+                                    {% if job.type == '1' %}
+                                        <span class="badge badge-primary job-type-badge">Full Time</span>
+                                    {% elif job.type == '2' %}
+                                        <span class="badge badge-success job-type-badge">Part Time</span>
+                                    {% elif job.type == '3' %}
+                                        <span class="badge badge-info job-type-badge">Internship</span>
+                                    {% endif %}
+                                </div>
+                                <div class="col-10 col-md-3 col-lg-2 ml-auto listing-posted">
+                                    <i class="fa fa-clock-o"></i>
+                                    Posted {{ job.created_at|timesince }} ago
+                                </div>
+                                {% if user.is_authenticated and request.user.role == 'employee' %}
+                                    <div class="col-sm-12 col-md-2 col-lg-1 listing-action">
+                                        <div class="job__star listing-star">
+                                            {% is_favorited job as is_already_favorited %}
+                                            {% if is_already_favorited %}
+                                                <a href="javascript:void(0)" data-toggle="tooltip" data-id="{{ job.id }}"
+                                                   data-placement="top" title="Saved to favourites"
+                                                   class="job__star__link favorite listing-star-link">
+                                                    <i class="fa fa-star"></i>
+                                                </a>
+                                            {% else %}
+                                                <a href="javascript:void(0)" data-toggle="tooltip" data-id="{{ job.id }}"
+                                                   data-placement="top" title="Save to favourites" class="job__star__link listing-star-link">
+                                                    <i class="fa fa-star"></i>
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <nav aria-label="Category job listings pagination" class="d-flex justify-content-center mt-4 mb-4">
+                                <ul class="pagination pagination-enhanced">
+                                    {% if page_obj.has_previous %}
+                                        <li class="page-item">
+                                            <a href="?page={{ page_obj.previous_page_number }}"
+                                               class="page-link" title="Previous page"><i class="fa fa-chevron-left"></i>&laquo;</a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <a class="page-link" aria-disabled="true"><i class="fa fa-chevron-left"></i>&laquo;</a>
+                                        </li>
+                                    {% endif %}
+                                    {% for i in page_obj.paginator.page_range %}
+                                        {% if page_obj.number == i %}
+                                            <li class="page-item active">
+                                                <a class="page-link" aria-current="page">{{ i }}</a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item">
+                                                <a href="?page={{ i }}" class="page-link">{{ i }}</a>
+                                            </li>
+                                        {% endif %}
+                                    {% endfor %}
+                                    {% if page_obj.has_next %}
+                                        <li class="page-item">
+                                            <a href="?page={{ page_obj.next_page_number }}" class="page-link" title="Next page">&raquo;<i class="fa fa-chevron-right"></i></a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <a class="page-link" aria-disabled="true">&raquo;<i class="fa fa-chevron-right"></i></a>
+                                        </li>
+                                    {% endif %}
+                                </ul>
+                            </nav>
+                        </div>
+                    </div>
+                {% endif %}
+
+            {% else %}
+                <!-- No Jobs Found Message -->
+                <div class="no-jobs-found text-center">
+                    <div class="no-jobs-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <h3 class="no-jobs-heading">No {{ category.name|lower }} jobs found</h3>
+                    <p class="no-jobs-message">We're continuously adding new opportunities. Check back later or explore other categories.</p>
+                    <div class="no-jobs-actions">
+                        <a href="{% url 'jobs:jobs' %}" class="btn btn-primary btn-lg">
+                            <i class="fa fa-search"></i> Explore All Jobs
+                        </a>
+                        <a href="{% url 'jobs:home' %}" class="btn btn-outline-primary btn-lg ml-3">
+                            <i class="fa fa-home"></i> Back to Home
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+
+            <!-- Related Categories Section -->
+            <div class="related-categories-section">
+                <h3 class="related-categories-heading text-center">Explore Other Career Paths</h3>
+                <div class="row related-categories-grid">
+                    {% if category.slug != 'it' %}
+                        <div class="col-md-3 col-sm-6">
+                            <a href="{% url 'jobs:category_jobs' 'it' %}" class="related-category-card">
+                                <div class="related-category-icon">
+                                    <i class="fas fa-code"></i>
+                                </div>
+                                <h5>IT</h5>
+                            </a>
+                        </div>
+                    {% endif %}
+                    {% if category.slug != 'data-science' %}
+                        <div class="col-md-3 col-sm-6">
+                            <a href="{% url 'jobs:category_jobs' 'data-science' %}" class="related-category-card">
+                                <div class="related-category-icon">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <h5>Data Science & Analytics</h5>
+                            </a>
+                        </div>
+                    {% endif %}
+                    {% if category.slug != 'testing-qa' %}
+                        <div class="col-md-3 col-sm-6">
+                            <a href="{% url 'jobs:category_jobs' 'testing-qa' %}" class="related-category-card">
+                                <div class="related-category-icon">
+                                    <i class="fas fa-bug"></i>
+                                </div>
+                                <h5>Testing / QA</h5>
+                            </a>
+                        </div>
+                    {% endif %}
+                    {% if category.slug != 'engineering' %}
+                        <div class="col-md-3 col-sm-6">
+                            <a href="{% url 'jobs:category_jobs' 'engineering' %}" class="related-category-card">
+                                <div class="related-category-icon">
+                                    <i class="fas fa-cogs"></i>
+                                </div>
+                                <h5>Engineering</h5>
+                            </a>
+                        </div>
+                    {% endif %}
+                    {% if category.slug != 'operations' %}
+                        <div class="col-md-3 col-sm-6">
+                            <a href="{% url 'jobs:category_jobs' 'operations' %}" class="related-category-card">
+                                <div class="related-category-icon">
+                                    <i class="fas fa-server"></i>
+                                </div>
+                                <h5>Operations</h5>
+                            </a>
+                        </div>
+                    {% endif %}
+                    {% if category.slug != 'customer-support' %}
+                        <div class="col-md-3 col-sm-6">
+                            <a href="{% url 'jobs:category_jobs' 'customer-support' %}" class="related-category-card">
+                                <div class="related-category-icon">
+                                    <i class="fas fa-headset"></i>
+                                </div>
+                                <h5>Customer Support</h5>
+                            </a>
+                        </div>
+                    {% endif %}
+                    {% if category.slug != 'design-ux' %}
+                        <div class="col-md-3 col-sm-6">
+                            <a href="{% url 'jobs:category_jobs' 'design-ux' %}" class="related-category-card">
+                                <div class="related-category-icon">
+                                    <i class="fas fa-palette"></i>
+                                </div>
+                                <h5>Design & UX</h5>
+                            </a>
+                        </div>
+                    {% endif %}
+                    {% if category.slug != 'consulting' %}
+                        <div class="col-md-3 col-sm-6">
+                            <a href="{% url 'jobs:category_jobs' 'consulting' %}" class="related-category-card">
+                                <div class="related-category-icon">
+                                    <i class="fas fa-user-tie"></i>
+                                </div>
+                                <h5>Consulting</h5>
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}
+
+{% block javascripts %}
+
+    <script>
+        let csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+
+        function csrfSafeMethod(method) {
+            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+        }
+
+        $.ajaxSetup({
+            beforeSend: function (xhr, settings) {
+                if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                    xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                }
+            }
+        });
+
+        $('.job__star__link').on('click', function () {
+            let job_id = $(this).data('id');
+            let that = $(this);
+            $.ajax({
+                type: "POST",
+                url: "{% url 'jobs:favorite' %}",
+                data: {job_id},
+                success: function (res, textStatus, xhr) {
+                    if (res.status === "added") {
+                        that.addClass('favorite');
+                        toastr.success(res.message);
+                    } else if (res.status === "removed") {
+                        document.activeElement.blur();
+                        that.removeClass('favorite');
+                        toastr.warning(res.message);
+                    }
+                },
+                error: function (err, textStatus, xhr) {
+                    if (xhr === "Unauthorized") {
+                        toastr.error("Unauthorized");
+                    } else {
+                        toastr.error("Something wrong");
+                    }
+                }
+            })
+        });
+    </script>
+
+{% endblock %}

@@ -1,0 +1,2425 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+{% block title %}
+    Home
+{% endblock %}
+
+{% block javascripts %}
+    <!-- Particles.js Library -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+    <script>
+        // Particles.js Configuration
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize particles only if container exists
+            if (document.getElementById('particles-js')) {
+                particlesJS('particles-js', {
+                    "particles": {
+                        "number": {
+                            "value": 80,
+                            "density": {
+                                "enable": true,
+                                "value_area": 800
+                            }
+                        },
+                        "color": {
+                            "value": ["#14b8a6", "#0d9488", "#22c55e", "#3b82f6"]
+                        },
+                        "shape": {
+                            "type": "circle",
+                            "stroke": {
+                                "width": 0,
+                                "color": "#000000"
+                            },
+                            "polygon": {
+                                "nb_sides": 5
+                            }
+                        },
+                        "opacity": {
+                            "value": 0.3,
+                            "random": true,
+                            "anim": {
+                                "enable": true,
+                                "speed": 1,
+                                "opacity_min": 0.1,
+                                "sync": false
+                            }
+                        },
+                        "size": {
+                            "value": 3,
+                            "random": true,
+                            "anim": {
+                                "enable": false,
+                                "speed": 40,
+                                "size_min": 0.1,
+                                "sync": false
+                            }
+                        },
+                        "line_linked": {
+                            "enable": true,
+                            "distance": 150,
+                            "color": "#14b8a6",
+                            "opacity": 0.2,
+                            "width": 1
+                        },
+                        "move": {
+                            "enable": true,
+                            "speed": 2,
+                            "direction": "none",
+                            "random": true,
+                            "straight": false,
+                            "out_mode": "out",
+                            "bounce": false,
+                            "attract": {
+                                "enable": false,
+                                "rotateX": 600,
+                                "rotateY": 1200
+                            }
+                        }
+                    },
+                    "interactivity": {
+                        "detect_on": "canvas",
+                        "events": {
+                            "onhover": {
+                                "enable": true,
+                                "mode": "grab"
+                            },
+                            "onclick": {
+                                "enable": true,
+                                "mode": "push"
+                            },
+                            "resize": true
+                        },
+                        "modes": {
+                            "grab": {
+                                "distance": 140,
+                                "line_linked": {
+                                    "opacity": 0.5
+                                }
+                            },
+                            "bubble": {
+                                "distance": 400,
+                                "size": 4,
+                                "duration": 2,
+                                "opacity": 0.8,
+                                "speed": 3
+                            },
+                            "repulse": {
+                                "distance": 200,
+                                "duration": 0.4
+                            },
+                            "push": {
+                                "particles_nb": 4
+                            },
+                            "remove": {
+                                "particles_nb": 2
+                            }
+                        }
+                    },
+                    "retina_detect": true
+                });
+
+                // Reduce particles on mobile for performance
+                if (window.innerWidth < 768) {
+                    const particlesContainer = document.getElementById('particles-js');
+                    if (particlesContainer && window.pJSDom && window.pJSDom[0]) {
+                        window.pJSDom[0].pJS.particles.number.value = 40;
+                        window.pJSDom[0].pJS.particles.move.speed = 1;
+                        window.pJSDom[0].pJS.fn.particlesRefresh();
+                    }
+                }
+
+                // Respect reduced motion preference
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    const particlesContainer = document.getElementById('particles-js');
+                    if (particlesContainer && window.pJSDom && window.pJSDom[0]) {
+                        window.pJSDom[0].pJS.particles.move.enable = false;
+                        window.pJSDom[0].pJS.fn.particlesRefresh();
+                    }
+                }
+            }
+        });
+
+        // Scroll-triggered animations
+        document.addEventListener('DOMContentLoaded', function() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate');
+                    }
+                });
+            }, observerOptions);
+
+            // Observe all elements with animate-on-scroll class
+            document.querySelectorAll('.animate-on-scroll').forEach(el => {
+                observer.observe(el);
+            });
+
+            // FAQ Accordion functionality
+            const faqQuestions = document.querySelectorAll('.faq-question');
+
+            faqQuestions.forEach(question => {
+                question.addEventListener('click', function() {
+                    const faqItem = this.parentElement;
+                    const isActive = faqItem.classList.contains('active');
+
+                    // Close all FAQ items
+                    document.querySelectorAll('.faq-item').forEach(item => {
+                        item.classList.remove('active');
+                    });
+
+                    // Open clicked item if it wasn't active
+                    if (!isActive) {
+                        faqItem.classList.add('active');
+                    }
+                });
+            });
+
+            // Counter animation for statistics
+            function animateCounter(element, target) {
+                let current = 0;
+                const increment = target / 100;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        element.textContent = target.toLocaleString();
+                        clearInterval(timer);
+                    } else {
+                        element.textContent = Math.floor(current).toLocaleString();
+                    }
+                }, 30);
+            }
+
+            // Trigger counter animations when stats section is visible
+            const statsObserver = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const statNumbers = entry.target.querySelectorAll('.stat-number');
+                        statNumbers.forEach(stat => {
+                            const target = parseInt(stat.textContent.replace(/,/g, ''));
+                            if (!isNaN(target)) {
+                                animateCounter(stat, target);
+                            }
+                        });
+                        statsObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            const statsSection = document.querySelector('.trust-stats-section');
+            if (statsSection) {
+                statsObserver.observe(statsSection);
+            }
+        });
+
+        // Existing favorite functionality
+        let csrftoken = jQuery("[name=csrfmiddlewaretoken]").val();
+
+        function csrfSafeMethod(method) {
+            return (/^(GET|HEAD|OPTIONS|TRACE)$/.test(method));
+        }
+
+        $.ajaxSetup({
+            beforeSend: function (xhr, settings) {
+                if (!csrfSafeMethod(settings.type) && !this.crossDomain) {
+                    xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                }
+            }
+        });
+
+        $('.job__star__link').on('click', function () {
+            let job_id = $(this).data('id');
+            let that = $(this);
+            $.ajax({
+                type: "POST",
+                url: "{% url 'jobs:favorite' %}",
+                data: {job_id},
+                success: function (res, textStatus, xhr) {
+                    if (res.status === "added") {
+                        that.addClass('favorite');
+                        toastr.success(res.message);
+                    } else if (res.status === "removed") {
+                        document.activeElement.blur();
+                        that.removeClass('favorite');
+                        toastr.warning(res.message);
+                    }
+                },
+                error: function (err, textStatus, xhr) {
+                    if (xhr === "Unauthorized") {
+                        toastr.error("Unauthorized");
+                    } else {
+                        toastr.error("Something wrong");
+                    }
+                }
+            })
+        });
+
+        // Testimonial Slider Functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const testimonialsContainer = document.querySelector('.testimonials-slider-container');
+            if (testimonialsContainer) {
+                // Pause on hover functionality
+                testimonialsContainer.addEventListener('mouseenter', function() {
+                    testimonialsContainer.style.animationPlayState = 'paused';
+                });
+
+                testimonialsContainer.addEventListener('mouseleave', function() {
+                    testimonialsContainer.style.animationPlayState = 'running';
+                });
+
+                // Respect prefers-reduced-motion accessibility setting
+                const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+                if (mediaQuery.matches) {
+                    testimonialsContainer.style.animation = 'none';
+                }
+
+                mediaQuery.addEventListener('change', function(e) {
+                    if (e.matches) {
+                        testimonialsContainer.style.animation = 'none';
+                    } else {
+                        testimonialsContainer.style.animation = '';
+                    }
+                });
+            }
+        });
+    </script>
+    <script src="{% static 'js/autocomplete.js' %}"></script>
+{% endblock %}
+
+{% block content %}
+
+{% load static %}
+
+{% load static %}
+
+<!-- Hero Introduction Section -->
+<section class="hero-intro-section">
+    <!-- Particles.js Container -->
+    <div id="particles-js"></div>
+    <div class="container">
+        <div class="row align-items-center">
+
+            <!-- LEFT CONTENT -->
+            <div class="col-lg-6 hero-intro-content">
+                
+                <h1 class="hero-intro-heading">
+                    Find the Right Jobs for You – Faster & Smarter
+                </h1>
+
+                <!-- Animated Job Categories -->
+                <div class="hero-job-roles">
+                    <span class="job-role">IT</span>
+                    <span class="job-role">Data Science & Analytics</span>
+                    <span class="job-role">Testing / QA</span>
+                    <span class="job-role">Engineering</span>
+                    <span class="job-role">Operations</span>
+                    <span class="job-role">Customer Support</span>
+                    <span class="job-role">Design & UX</span>
+                    <span class="job-role">Consulting</span>
+                </div>
+
+                <p class="hero-intro-description">
+                    Discover verified job opportunities designed for today’s workforce.
+                    From work-from-home roles to full-time professional careers, we connect
+                    students, freshers, and experienced professionals with genuine employers
+                    across India. Find the right job faster with smart search, trusted listings,
+                    and flexible work options that fit your goals.
+                </p>
+
+                <div class="hero-intro-cta">
+                    <a href="{% url 'jobs:jobs' %}" class="btn btn-primary btn-lg hero-intro-button">
+                        <i class="fas fa-search"></i> Apply for Jobs
+                    </a>
+                </div>
+            </div>
+
+            <!-- RIGHT IMAGE -->
+            <div class="col-lg-6 hero-intro-image">
+                <div class="hero-intro-image-container">
+                    <img
+                        src="{% static 'img/hero/hero-intro.webp' %}"
+                        alt="Indian students and professionals finding jobs"
+                        class="img-fluid hero-intro-illustration"
+                        loading="lazy"
+                    />
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+    <section class="job-form-section job-form-section--image hero-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="job-form-box hero-content">
+                        <h2 class="heading hero-title">Work From Home & Find Your <span class="accent">Perfect Job</span></h2>
+                        <p class="hero-description">Discover flexible online opportunities and data entry jobs that fit your schedule. Join thousands of Indians earning through legitimate work-from-home projects.</p>
+                        <form id="job-main-form" method="get" action="{% url 'jobs:search' %}" class="job-main-form">
+                            <div class="controls">
+                                <div class="row align-items-center">
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label for="profession">Position</label>
+                                            <input type="text" id="profession" name="position"
+                                                   placeholder="Position you are looking for" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <div class="form-group">
+                                            <label for="location">Location</label>
+                                            <input type="text" id="location" name="location"
+                                                   placeholder="Any particular location?" class="form-control">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="submit"
+                                                class="btn btn-outline-white-primary job-main-form__button">
+                                            <i class="fa fa-search"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                        <div class="hero-cta">
+                            <a href="{% url 'jobs:jobs' %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-briefcase"></i> Apply For Job
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+<!-- Explore Career Paths Section -->
+    <section class="career-paths-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <span class="section-label animate-slide-in-right">EXPLORE CAREER PATHS</span>
+                    <h2 class="heading career-paths-heading animate-slide-in-right animate-delay-100">Find Your Perfect Career</h2>
+                    <p class="career-paths-subtitle animate-slide-in-right animate-delay-200">Discover exciting opportunities in your preferred field</p>
+                </div>
+            </div>
+            <div class="career-paths-grid">
+                <a href="{% url 'jobs:category_jobs' 'it' %}" class="career-path-card animate-slide-in-right animate-delay-300">
+                    <div class="career-path-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h4>IT</h4>
+                    <p>Software Development & Technology</p>
+                </a>
+
+                <a href="{% url 'jobs:category_jobs' 'data-science' %}" class="career-path-card animate-slide-in-right animate-delay-400">
+                    <div class="career-path-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4>Data Science & Analytics</h4>
+                    <p>AI, ML & Data Insights</p>
+                </a>
+
+                <a href="{% url 'jobs:category_jobs' 'testing-qa' %}" class="career-path-card animate-slide-in-right animate-delay-500">
+                    <div class="career-path-icon">
+                        <i class="fas fa-bug"></i>
+                    </div>
+                    <h4>Testing / QA</h4>
+                    <p>Quality Assurance & Testing</p>
+                </a>
+
+                <a href="{% url 'jobs:category_jobs' 'engineering' %}" class="career-path-card animate-slide-in-right animate-delay-600">
+                    <div class="career-path-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h4>Engineering</h4>
+                    <p>Technical & Engineering Roles</p>
+                </a>
+
+                <a href="{% url 'jobs:category_jobs' 'operations' %}" class="career-path-card animate-slide-in-right animate-delay-700">
+                    <div class="career-path-icon">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <h4>Operations</h4>
+                    <p>DevOps & Site Reliability</p>
+                </a>
+
+                <a href="{% url 'jobs:category_jobs' 'customer-support' %}" class="career-path-card animate-slide-in-right animate-delay-800">
+                    <div class="career-path-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <h4>Customer Support</h4>
+                    <p>Customer Service & Support</p>
+                </a>
+
+                <a href="{% url 'jobs:category_jobs' 'design-ux' %}" class="career-path-card animate-slide-in-right animate-delay-900">
+                    <div class="career-path-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h4>Design & UX</h4>
+                    <p>UI/UX & Creative Design</p>
+                </a>
+
+                <a href="{% url 'jobs:category_jobs' 'consulting' %}" class="career-path-card animate-slide-in-right animate-delay-1000">
+                    <div class="career-path-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h4>Consulting</h4>
+                    <p>Strategy & Advisory Roles</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- About Namma Jobs Section -->
+    <section class="about-apnijob-section animate-on-scroll">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="about-content animate-fade-in-left">
+                        <span class="section-label animate-scale-in">ABOUT NAMMA JOBS</span>
+                        <h2 class="heading about-heading animate-fade-in-up">India's Leading Online Job Platform</h2>
+                        <p class="about-text animate-fade-in-up animate-delay-200">
+                            Namma Jobs is India's most trusted platform for connecting talented individuals with flexible online work opportunities.
+                            We specialize in helping Indians find legitimate work-from-home jobs, data entry projects, and online earning opportunities
+                            that provide financial independence and work-life balance.
+                        </p>
+                        <p class="about-text animate-fade-in-up animate-delay-300">
+                            Whether you're a student looking for part-time work, a housewife seeking flexible income, or someone wanting to
+                            supplement their earnings, Namma Jobs offers verified opportunities that are safe, reliable, and rewarding.
+                        </p>
+                        <div class="about-highlights stagger-animation">
+                            <div class="highlight-item hover-lift">
+                                <i class="fas fa-shield-alt"></i>
+                                <span>100% Safe & Secure</span>
+                            </div>
+                            <div class="highlight-item hover-lift">
+                                <i class="fas fa-balance-scale"></i>
+                                <span>Transparency</span>
+                            </div>
+                            <div class="highlight-item hover-lift">
+                                <i class="fas fa-handshake"></i>
+                                <span>Partnership</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="about-image-container animate-fade-in-right hover-scale">
+                        <img src="{% static 'img/indian-professional-about.png' %}" alt="Professional Success" class="img-fluid about-image animate-float">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="why-choose-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <span class="section-label">WHY CHOOSE US</span>
+                    <h2 class="heading why-heading">Why Thousands Choose Namma Jobs</h2>
+                    <p class="why-subtitle">Discover the advantages that make us India's preferred online job platform</p>
+                </div>
+            </div>
+            <div class="why-features">
+                <div class="why-features-slider">
+                    <!-- Original feature cards -->
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <h4>Certified Jobs</h4>
+                        <p>All opportunities are verified and certified by reputed companies</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h4>Flexible Schedule</h4>
+                        <p>Work at your own pace with schedules that fit your lifestyle</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <h4>Work from Home</h4>
+                        <p>Complete all tasks from the comfort of your home</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <h4>Regular Payouts</h4>
+                        <p>Weekly and monthly payments directly to your bank account</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-keyboard"></i>
+                        </div>
+                        <h4>Simple Tasks</h4>
+                        <p>Easy data entry and typing work requiring basic computer skills</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4>24/7 Support</h4>
+                        <p>Dedicated support team to help you throughout your journey</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h4>Mobile Friendly</h4>
+                        <p>Access and complete work from any device with internet</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h4>Skill Development</h4>
+                        <p>Learn new skills while earning through our training programs</p>
+                    </div>
+                    <!-- Duplicated feature cards for seamless loop -->
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <h4>Certified Jobs</h4>
+                        <p>All opportunities are verified and certified by reputed companies</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h4>Flexible Schedule</h4>
+                        <p>Work at your own pace with schedules that fit your lifestyle</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <h4>Work from Home</h4>
+                        <p>Complete all tasks from the comfort of your home</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <h4>Regular Payouts</h4>
+                        <p>Weekly and monthly payments directly to your bank account</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-keyboard"></i>
+                        </div>
+                        <h4>Simple Tasks</h4>
+                        <p>Easy data entry and typing work requiring basic computer skills</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4>24/7 Support</h4>
+                        <p>Dedicated support team to help you throughout your journey</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h4>Mobile Friendly</h4>
+                        <p>Access and complete work from any device with internet</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h4>Skill Development</h4>
+                        <p>Learn new skills while earning through our training programs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Job Categories Section -->
+    <section class="job-categories-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <span class="section-label animate-slide-in-right">JOB CATEGORIES</span>
+                    <h2 class="heading categories-heading animate-slide-in-right animate-delay-100">Available Work Opportunities</h2>
+                    <p class="categories-subtitle animate-slide-in-right animate-delay-200">Explore different types of online work available on our platform</p>
+                </div>
+            </div>
+            <div class="job-categories-section">
+                <div class="job-categories-slider">
+                    <div class="job-categories-track">
+                        <!-- Original job categories -->
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <h4>Data Entry</h4>
+                            <p>Accurate data entry and management tasks for various industries</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <h4>Form Filling</h4>
+                            <p>Online form completion and data collection projects</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-keyboard"></i>
+                            </div>
+                            <h4>Typing Work</h4>
+                            <p>Document typing, transcription, and content creation</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h4>Research Tasks</h4>
+                            <p>Online research and information gathering projects</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <h4>Translation Work</h4>
+                            <p>Document and content translation services</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h4>Data Analysis</h4>
+                            <p>Analyze data sets and create meaningful insights</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <h4>Email Marketing</h4>
+                            <p>Email campaign management and optimization</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <h4>E-commerce Tasks</h4>
+                            <p>Online product listing and catalog management</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <h4>Video Editing</h4>
+                            <p>Basic video editing and content creation</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <h4>Virtual Assistant</h4>
+                            <p>Administrative and organizational support tasks</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                            <h4>Graphic Design</h4>
+                            <p>Simple design tasks and image editing</p>
+                        </div>
+                        <!-- Duplicated job categories for seamless loop -->
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <h4>Data Entry</h4>
+                            <p>Accurate data entry and management tasks for various industries</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <h4>Form Filling</h4>
+                            <p>Online form completion and data collection projects</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-keyboard"></i>
+                            </div>
+                            <h4>Typing Work</h4>
+                            <p>Document typing, transcription, and content creation</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h4>Research Tasks</h4>
+                            <p>Online research and information gathering projects</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <h4>Translation Work</h4>
+                            <p>Document and content translation services</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h4>Data Analysis</h4>
+                            <p>Analyze data sets and create meaningful insights</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <h4>Email Marketing</h4>
+                            <p>Email campaign management and optimization</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <h4>E-commerce Tasks</h4>
+                            <p>Online product listing and catalog management</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <h4>Video Editing</h4>
+                            <p>Basic video editing and content creation</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <h4>Virtual Assistant</h4>
+                            <p>Administrative and organizational support tasks</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                            <h4>Graphic Design</h4>
+                            <p>Simple design tasks and image editing</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+
+    <!-- Mission & Vision Section -->
+    <section class="mission-section bg-light-gray">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <span class="section-label">OUR MISSION</span>
+                    <h2 class="heading mission-heading">Empowering Every Indian with Work Opportunities</h2>
+                    <p class="mission-text">
+                        At Namma Jobs, our mission is to create economic opportunities for every Indian, regardless of their background,
+                        location, or experience level. We believe that everyone deserves access to dignified work that provides
+                        financial stability and personal growth.
+                    </p>
+                </div>
+            </div>
+            <div class="row mission-values">
+                <div class="col-md-4">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-inclusion"></i>
+                        </div>
+                        <h4>Inclusion</h4>
+                        <p>Supporting students, freshers, housewives, and retirees with meaningful work opportunities.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <h4>Transparency</h4>
+                        <p>Clear processes, fair compensation, and honest communication in everything we do.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="value-card">
+                        <div class="value-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <h4>Partnership</h4>
+                        <p>Building lasting relationships with our users and partner companies for mutual success.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trusted Companies Section -->
+    <section class="trust-stats-section bg-light-gray animate-on-scroll">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-lg-12">
+                    <span class="section-label animate-bounce-in">TRUSTED BY MILLIONS</span>
+                    <h2 class="heading stats-heading animate-fade-in-up">Namma Jobs in Numbers</h2>
+                </div>
+            </div>
+            <div class="row stats-row stagger-animation">
+                <div class="col-md-4 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-number">2.5M+</div>
+                        <div class="stat-label">Working Indians</div>
+                        <div class="stat-description">Active users across India</div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Companies</div>
+                        <div class="stat-description">Govt & Private sector partners</div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-12">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-number">98%</div>
+                        <div class="stat-label">Success Rate</div>
+                        <div class="stat-description">Timely payouts guaranteed</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trusted Companies Logo Strip -->
+            <div class="trusted-companies-section">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-12 text-center">
+                            <h3 class="trusted-companies-heading">Trusted by Leading Companies</h3>
+                        </div>
+                    </div>
+                    <div class="trusted-companies-slider">
+                        <div class="trusted-companies-track">
+                            <!-- Original logos -->
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/paypal.gif' %}" alt="PayPal" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/linkedin.gif' %}" alt="LinkedIn" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/firefox.gif' %}" alt="Firefox" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/netflix.gif' %}" alt="Netflix" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/pinterest.gif' %}" alt="Pinterest" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/mcdonalds.gif' %}" alt="McDonalds" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/reddit.gif' %}" alt="Reddit" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/cocacola.gif' %}" alt="CocaCola" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/snapchat.gif' %}" alt="Snapchat" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/disney.gif' %}" alt="Disney" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/discord.gif' %}" alt="Discord" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/google.gif' %}" alt="Google" class="company-logo">
+                            </div>
+                            <!-- Duplicated logos for seamless loop -->
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/paypal.gif' %}" alt="PayPal" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/linkedin.gif' %}" alt="LinkedIn" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/firefox.gif' %}" alt="Firefox" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/netflix.gif' %}" alt="Netflix" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/pinterest.gif' %}" alt="Pinterest" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/mcdonalds.gif' %}" alt="McDonalds" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/reddit.gif' %}" alt="Reddit" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/cocacola.gif' %}" alt="CocaCola" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/snapchat.gif' %}" alt="Snapchat" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/disney.gif' %}" alt="Disney" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/discord.gif' %}" alt="Discord" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/google.gif' %}" alt="Google" class="company-logo">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us Section -->
+    <section class="why-choose-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <span class="section-label">WHY CHOOSE US</span>
+                    <h2 class="heading why-heading">Why Thousands Choose Namma Jobs</h2>
+                    <p class="why-subtitle">Discover the advantages that make us India's preferred online job platform</p>
+                </div>
+            </div>
+            <div class="why-features">
+                <div class="why-features-slider">
+                    <!-- Original feature cards -->
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <h4>Certified Jobs</h4>
+                        <p>All opportunities are verified and certified by reputed companies</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h4>Flexible Schedule</h4>
+                        <p>Work at your own pace with schedules that fit your lifestyle</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <h4>Work from Home</h4>
+                        <p>Complete all tasks from the comfort of your home</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <h4>Regular Payouts</h4>
+                        <p>Weekly and monthly payments directly to your bank account</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-keyboard"></i>
+                        </div>
+                        <h4>Simple Tasks</h4>
+                        <p>Easy data entry and typing work requiring basic computer skills</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4>24/7 Support</h4>
+                        <p>Dedicated support team to help you throughout your journey</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h4>Mobile Friendly</h4>
+                        <p>Access and complete work from any device with internet</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h4>Skill Development</h4>
+                        <p>Learn new skills while earning through our training programs</p>
+                    </div>
+                    <!-- Duplicated feature cards for seamless loop -->
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <h4>Certified Jobs</h4>
+                        <p>All opportunities are verified and certified by reputed companies</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <h4>Flexible Schedule</h4>
+                        <p>Work at your own pace with schedules that fit your lifestyle</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <h4>Work from Home</h4>
+                        <p>Complete all tasks from the comfort of your home</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <h4>Regular Payouts</h4>
+                        <p>Weekly and monthly payments directly to your bank account</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-keyboard"></i>
+                        </div>
+                        <h4>Simple Tasks</h4>
+                        <p>Easy data entry and typing work requiring basic computer skills</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4>24/7 Support</h4>
+                        <p>Dedicated support team to help you throughout your journey</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h4>Mobile Friendly</h4>
+                        <p>Access and complete work from any device with internet</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <h4>Skill Development</h4>
+                        <p>Learn new skills while earning through our training programs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Work Process Section -->
+    <section class="work-process-section bg-light-gray">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <span class="section-label">HOW IT WORKS</span>
+                    <h2 class="heading process-heading">Simple 3-Step Process</h2>
+                    <p class="process-subtitle">Get started with Namma Jobs in just three easy steps</p>
+                </div>
+            </div>
+            <div class="row process-steps">
+                <div class="col-md-4">
+                    <div class="process-step">
+                        <div class="step-number">1</div>
+                        <div class="step-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <h4>Register & Choose</h4>
+                        <p>Create your account and select a job plan that suits your needs and schedule</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="process-step">
+                        <div class="step-number">2</div>
+                        <div class="step-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <h4>Complete Tasks</h4>
+                        <p>Work on assigned projects at your own pace using our user-friendly platform</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="process-step">
+                        <div class="step-number">3</div>
+                        <div class="step-icon">
+                            <i class="fas fa-rupee-sign"></i>
+                        </div>
+                        <h4>Get Paid</h4>
+                        <p>Receive timely payments directly to your bank account on a weekly or monthly basis</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Job Categories Section -->
+    <section class="job-categories-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <span class="section-label animate-slide-in-right">JOB CATEGORIES</span>
+                    <h2 class="heading categories-heading animate-slide-in-right animate-delay-100">Available Work Opportunities</h2>
+                    <p class="categories-subtitle animate-slide-in-right animate-delay-200">Explore different types of online work available on our platform</p>
+                </div>
+            </div>
+            <div class="job-categories-section">
+                <div class="job-categories-slider">
+                    <div class="job-categories-track">
+                        <!-- Original job categories -->
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <h4>Data Entry</h4>
+                            <p>Accurate data entry and management tasks for various industries</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <h4>Form Filling</h4>
+                            <p>Online form completion and data collection projects</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-keyboard"></i>
+                            </div>
+                            <h4>Typing Work</h4>
+                            <p>Document typing, transcription, and content creation</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h4>Research Tasks</h4>
+                            <p>Online research and information gathering projects</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <h4>Translation Work</h4>
+                            <p>Document and content translation services</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h4>Data Analysis</h4>
+                            <p>Analyze data sets and create meaningful insights</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <h4>Email Marketing</h4>
+                            <p>Email campaign management and optimization</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <h4>E-commerce Tasks</h4>
+                            <p>Online product listing and catalog management</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <h4>Video Editing</h4>
+                            <p>Basic video editing and content creation</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <h4>Virtual Assistant</h4>
+                            <p>Administrative and organizational support tasks</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                            <h4>Graphic Design</h4>
+                            <p>Simple design tasks and image editing</p>
+                        </div>
+                        <!-- Duplicated job categories for seamless loop -->
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <h4>Data Entry</h4>
+                            <p>Accurate data entry and management tasks for various industries</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-file-alt"></i>
+                            </div>
+                            <h4>Form Filling</h4>
+                            <p>Online form completion and data collection projects</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-keyboard"></i>
+                            </div>
+                            <h4>Typing Work</h4>
+                            <p>Document typing, transcription, and content creation</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h4>Research Tasks</h4>
+                            <p>Online research and information gathering projects</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-language"></i>
+                            </div>
+                            <h4>Translation Work</h4>
+                            <p>Document and content translation services</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-chart-bar"></i>
+                            </div>
+                            <h4>Data Analysis</h4>
+                            <p>Analyze data sets and create meaningful insights</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <h4>Email Marketing</h4>
+                            <p>Email campaign management and optimization</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <h4>E-commerce Tasks</h4>
+                            <p>Online product listing and catalog management</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-video"></i>
+                            </div>
+                            <h4>Video Editing</h4>
+                            <p>Basic video editing and content creation</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-phone"></i>
+                            </div>
+                            <h4>Virtual Assistant</h4>
+                            <p>Administrative and organizational support tasks</p>
+                        </div>
+                        <div class="category-card">
+                            <div class="category-icon">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                            <h4>Graphic Design</h4>
+                            <p>Simple design tasks and image editing</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Work From Home Benefits Section -->
+    <section class="wfh-benefits-section bg-light-gray">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <span class="section-label">WORK FROM HOME BENEFITS</span>
+                    <h2 class="heading benefits-heading">Advantages of Online Work</h2>
+                    <p class="benefits-subtitle">Experience the freedom and flexibility of working from anywhere</p>
+                </div>
+            </div>
+            <div class="row benefits-grid">
+                <div class="col-md-6">
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Mobile-Friendly Work</h4>
+                            <p>Complete all tasks from your smartphone or computer with our responsive platform</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Learn & Grow</h4>
+                            <p>Develop new skills and improve your computer proficiency while earning</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Flexible Timing</h4>
+                            <p>Work whenever it suits you - morning, evening, or any time that fits your schedule</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Skill Improvement</h4>
+                            <p>Enhance your typing speed, accuracy, and digital literacy through regular practice</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-balance-scale"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Work-Life Balance</h4>
+                            <p>Maintain harmony between your professional commitments and personal life</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="benefit-item">
+                        <div class="benefit-icon">
+                            <i class="fas fa-money-check-alt"></i>
+                        </div>
+                        <div class="benefit-content">
+                            <h4>Extra Income</h4>
+                            <p>Generate additional income to support your family or personal goals</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <span class="section-label">SUCCESS STORIES</span>
+                    <h2 class="heading testimonials-heading">What Our Users Say</h2>
+                    <p class="testimonials-subtitle">Real experiences from people who found success with Namma Jobs</p>
+                </div>
+            </div>
+            <!-- Testimonial Slider Container -->
+            <div class="testimonials-slider-container">
+                <div class="testimonials-slider-track">
+                    <!-- Original testimonials -->
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-content">
+                                <p>"ApniJob helped me earn extra income while taking care of my family. The flexible hours are perfect for housewives like me."</p>
+                            </div>
+                            <div class="testimonial-author">
+                                <div class="author-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="author-info">
+                                    <h5>Priya Sharma</h5>
+                                    <span>Housewife, Mumbai</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-content">
+                                <p>"As a college student, ApniJob gives me the perfect opportunity to earn while studying. The work is simple and payments are on time."</p>
+                            </div>
+                            <div class="testimonial-author">
+                                <div class="author-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="author-info">
+                                    <h5>Rahul Kumar</h5>
+                                    <span>Student, Delhi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-content">
+                                <p>"After retirement, I wanted to stay active and earn some income. ApniJob provided me with meaningful work that I enjoy doing."</p>
+                            </div>
+                            <div class="testimonial-author">
+                                <div class="author-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="author-info">
+                                    <h5>Shyam Prasad</h5>
+                                    <span>Retired, Bangalore</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Duplicated testimonials for seamless loop -->
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-content">
+                                <p>"ApniJob helped me earn extra income while taking care of my family. The flexible hours are perfect for housewives like me."</p>
+                            </div>
+                            <div class="testimonial-author">
+                                <div class="author-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="author-info">
+                                    <h5>Priya Sharma</h5>
+                                    <span>Housewife, Mumbai</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-content">
+                                <p>"As a college student, ApniJob gives me the perfect opportunity to earn while studying. The work is simple and payments are on time."</p>
+                            </div>
+                            <div class="testimonial-author">
+                                <div class="author-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="author-info">
+                                    <h5>Rahul Kumar</h5>
+                                    <span>Student, Delhi</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-slide">
+                        <div class="testimonial-card">
+                            <div class="testimonial-content">
+                                <p>"After retirement, I wanted to stay active and earn some income. ApniJob provided me with meaningful work that I enjoy doing."</p>
+                            </div>
+                            <div class="testimonial-author">
+                                <div class="author-avatar">
+                                    <i class="fas fa-user-circle"></i>
+                                </div>
+                                <div class="author-info">
+                                    <h5>Shyam Prasad</h5>
+                                    <span>Retired, Bangalore</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <!-- FAQ Section -->
+    <section class="faq-section bg-light-gray">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center">
+                    <span class="section-label">FREQUENTLY ASKED QUESTIONS</span>
+                    <h2 class="heading faq-heading">Common Questions</h2>
+                    <p class="faq-subtitle">Find answers to the most frequently asked questions about working with ApniJob</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="faq-accordion">
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h4>Is ApniJob legitimate and safe to work with?</h4>
+                                <span class="faq-toggle">+</span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Yes, ApniJob is a legitimate platform that partners with reputed companies and government organizations. We prioritize user safety and data security.</p>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h4>What type of work is available?</h4>
+                                <span class="faq-toggle">+</span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>We offer various online work opportunities including data entry, form filling, typing work, and research tasks that can be completed from home.</p>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h4>How much can I earn?</h4>
+                                <span class="faq-toggle">+</span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Earnings depend on the type of work and your performance. Most users earn between ₹500-₹2000 per week depending on their dedication and work volume.</p>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h4>Do I need any special skills or qualifications?</h4>
+                                <span class="faq-toggle">+</span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Basic computer skills and the ability to type are sufficient. We provide training for all our projects to ensure your success.</p>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h4>How do I get paid?</h4>
+                                <span class="faq-toggle">+</span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Payments are made directly to your bank account on a weekly or monthly basis, depending on your chosen plan. All payments are processed securely.</p>
+                            </div>
+                        </div>
+                        <div class="faq-item">
+                            <div class="faq-question">
+                                <h4>Can I work from my mobile phone?</h4>
+                                <span class="faq-toggle">+</span>
+                            </div>
+                            <div class="faq-answer">
+                                <p>Yes, our platform is fully mobile-responsive. You can complete most tasks using your smartphone with a good internet connection.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="bg-light-gray">
+        <div class="container">
+            <h3 class="heading">Featured jobs</h3>
+            <div class="row featured align-items-stretch">
+                {% for job in jobs %}
+                    <div class="col-lg-4 mb-5 mb-lg-0">
+                        <div class="box-image-text bg-visible full-height job-card-enhanced">
+                            <div class="top job-card-image-wrapper">
+                                <a href="{% url 'jobs:jobs-detail' job.id %}" class="job-card-link">
+                                    <div class="image job-card-image">
+                                        <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                    </div>
+                                    <div class="bg job-card-overlay"></div>
+                                    <div class="logo job-card-logo">
+                                        <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                    </div>
+                                </a>
+                            </div>
+                            <div class="content job-card-content">
+                                <h5 class="job-card-title"><a href="{% url 'jobs:jobs-detail' job.id %}">{{ job.title }}</a></h5>
+                                <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                    {{ job.location }}
+                                    {% if job.job_type == 'full_time' %}
+                                        <span class="badge featured-badge job-type-badge job-type-full-time">Full time</span>
+                                    {% elif job.job_type == 'part_time' %}
+                                        <span class="badge featured-badge job-type-badge job-type-part-time">Part time</span>
+                                    {% elif job.job_type == 'contract' %}
+                                        <span class="badge featured-badge job-type-badge job-type-contract">Contract</span>
+                                    {% elif job.job_type == 'internship' %}
+                                        <span class="badge featured-badge job-type-badge job-type-internship">Internship</span>
+                                    {% else %}
+                                        <span class="badge featured-badge job-type-badge job-type-freelance">Freelance</span>
+                                    {% endif %}
+                                </p>
+                                <div class="job-card-tags">
+                                    {% for skill in job.skills_required.all %}
+                                        <span class="badge featured-badge badge-secondary job-tag">{{ skill.name }}</span>
+                                    {% endfor %}
+                                </div>
+                                <p class="job-card-description">{{ job.description | truncatewords_html:30 | safe }}</p>
+                                <div class="job-card-action">
+                                    <a href="{% url 'jobs:jobs-detail' job.id %}" class="btn btn-sm btn-primary">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+
+
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Back Office Assistant</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Chennai, Tamil Nadu
+                                <span class="badge featured-badge job-type-badge job-type-full-time">Full time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Admin</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Office</span>
+                            </div>
+                            <p class="job-card-description">Administrative support role handling various back-office tasks and data management.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Online Typing Operator</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Pune, Maharashtra
+                                <span class="badge featured-badge job-type-badge job-type-part-time">Part time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Typing</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Online</span>
+                            </div>
+                            <p class="job-card-description">Online typing position for individuals with good keyboard skills and accuracy.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Remote Data Processor</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Hyderabad, Telangana
+                                <span class="badge featured-badge job-type-badge job-type-freelance">Freelance</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Data</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Remote</span>
+                            </div>
+                            <p class="job-card-description">Flexible remote position for data processing and management tasks from home.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Online Data Entry Operator</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Mumbai, Maharashtra
+                                <span class="badge featured-badge job-type-badge job-type-part-time">Part time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Data Entry</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Typing</span>
+                            </div>
+                            <p class="job-card-description">Professional data entry position requiring attention to detail and accuracy in online tasks.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Form Filling Executive</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Delhi, NCR
+                                <span class="badge featured-badge job-type-badge job-type-full-time">Full time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Forms</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Data</span>
+                            </div>
+                            <p class="job-card-description">Responsible for completing various online forms and data collection assignments accurately.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Content Typing Specialist</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Bangalore, Karnataka
+                                <span class="badge featured-badge job-type-badge job-type-part-time">Part time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Typing</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Content</span>
+                            </div>
+                            <p class="job-card-description">Specialized typing position focused on content creation and document processing.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Back Office Assistant</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Pune, Maharashtra
+                                <span class="badge featured-badge job-type-badge job-type-full-time">Full time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Admin</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Office</span>
+                            </div>
+                            <p class="job-card-description">Administrative support role handling various back-office tasks and data management remotely.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Remote Typing Operator</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Chennai, Tamil Nadu
+                                <span class="badge featured-badge job-type-badge job-type-part-time">Part time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Typing</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Remote</span>
+                            </div>
+                            <p class="job-card-description">Remote typing position for individuals with excellent keyboard skills and attention to detail.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Document Processing Clerk</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Ahmedabad, Gujarat
+                                <span class="badge featured-badge job-type-badge job-type-full-time">Full time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Documents</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Processing</span>
+                            </div>
+                            <p class="job-card-description">Clerical position focused on document processing and administrative support tasks.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Online Research Assistant</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Jaipur, Rajasthan
+                                <span class="badge featured-badge job-type-badge job-type-freelance">Freelance</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Research</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Online</span>
+                            </div>
+                            <p class="job-card-description">Research assistant role conducting online investigations and data gathering for various projects.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Virtual Office Support</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Surat, Gujarat
+                                <span class="badge featured-badge job-type-badge job-type-part-time">Part time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Virtual</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Support</span>
+                            </div>
+                            <p class="job-card-description">Virtual office support position providing administrative assistance and coordination remotely.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Digital Content Creator</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Lucknow, Uttar Pradesh
+                                <span class="badge featured-badge job-type-badge job-type-full-time">Full time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Content</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Digital</span>
+                            </div>
+                            <p class="job-card-description">Digital content creation role involving writing, editing, and content management tasks.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Online Survey Coordinator</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Kanpur, Uttar Pradesh
+                                <span class="badge featured-badge job-type-badge job-type-part-time">Part time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Survey</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Online</span>
+                            </div>
+                            <p class="job-card-description">Coordinator position managing online surveys and data collection for research projects.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <div class="box-image-text bg-visible full-height job-card-enhanced featured-jobs-slide-in">
+                        <div class="top job-card-image-wrapper">
+                            <a href="#" class="job-card-link">
+                                <div class="image job-card-image">
+                                    <img src="{% static 'img/featured1.jpg' %}" alt="" class="img-fluid">
+                                </div>
+                                <div class="bg job-card-overlay"></div>
+                                <div class="logo job-card-logo">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}" alt="" style="max-width: 80px;" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                            </a>
+                        </div>
+                        <div class="content job-card-content">
+                            <h5 class="job-card-title"><a href="#">Remote Customer Service</a></h5>
+                            <p class="featured__details job-card-location"><i class="fa fa-map-marker job__location"></i>
+                                Nagpur, Maharashtra
+                                <span class="badge featured-badge job-type-badge job-type-full-time">Full time</span>
+                            </p>
+                            <div class="job-card-tags">
+                                <span class="badge featured-badge badge-secondary job-tag">Customer</span>
+                                <span class="badge featured-badge badge-secondary job-tag">Service</span>
+                            </div>
+                            <p class="job-card-description">Remote customer service position providing support and assistance through digital channels.</p>
+                            <div class="job-card-action">
+                                <a href="#" class="btn btn-sm btn-primary">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    {% if trendings %}
+        <section class="trending-section">
+            <div class="container">
+                <h4 class="heading trending-heading">Trending this month</h4>
+                {% for trending in trendings %}
+                    <div class="job-listing job-listing-enhanced job-listing--last">
+                        <div class="row align-items-center">
+                            <div class="col-md-12 col-lg-6">
+                                <div class="row align-items-center">
+                                    <div class="col-2">
+                                        <img src="{% static 'img/company-1.png' %}"
+                                             alt="Company" class="img-fluid company-logo-thumbnail">
+                                    </div>
+                                    <div class="col-10">
+                                        <h4 class="job__title trending-job-title">
+                                            <a href="{% url 'jobs:jobs-detail' trending.id %}">{{ trending.title }}</a>
+                                        </h4>
+                                        <p class="job__company trending-company">
+                                            {{ trending.company.name }}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-10 col-md-3 col-lg-2 ml-auto trending-location"><i class="fa fa-map-marker job__location"></i>
+                                {{ trending.location }}
+                            </div>
+                            <div class="col-10 col-md-3 col-lg-3 ml-auto trending-time">
+                                <i class="fa fa-clock-o"></i> Posted {{ trending.posted_date|timesince }} ago
+                            </div>
+                            <div class="col-sm-12 col-md-2 col-lg-1 trending-action">
+                                <div class="job__star trending-star">
+                                    <a href="#" data-toggle="tooltip" data-placement="top"
+                                       title="Save to favourites" class="job__star__link trending-star-link">
+                                        <i class="fa fa-star"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+
+                <!-- Additional Trending Job Cards -->
+                <div class="job-listing job-listing-enhanced job-listing--last">
+                    <div class="row align-items-center">
+                        <div class="col-md-12 col-lg-6">
+                            <div class="row align-items-center">
+                                <div class="col-2">
+                                    <img src="{% static 'img/company-1.png' %}" alt="Company" class="img-fluid company-logo-thumbnail">
+                                </div>
+                                <div class="col-10">
+                                    <h4 class="job__title trending-job-title">
+                                        <a href="#">Virtual Assistant</a>
+                                    </h4>
+                                    <p class="job__company trending-company">Tech Solutions Pvt Ltd</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-2 ml-auto trending-location"><i class="fa fa-map-marker job__location"></i>
+                            Work from Home
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-3 ml-auto trending-time">
+                            <i class="fa fa-clock-o"></i> Posted 2 days ago
+                        </div>
+                        <div class="col-sm-12 col-md-2 col-lg-1 trending-action">
+                            <div class="job__star trending-star">
+                                <a href="#" data-toggle="tooltip" data-placement="top" title="Save to favourites" class="job__star__link trending-star-link">
+                                    <i class="fa fa-star"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="job-listing job-listing-enhanced job-listing--last">
+                    <div class="row align-items-center">
+                        <div class="col-md-12 col-lg-6">
+                            <div class="row align-items-center">
+                                <div class="col-2">
+                                    <img src="{% static 'img/company-1.png' %}" alt="Company" class="img-fluid company-logo-thumbnail">
+                                </div>
+                                <div class="col-10">
+                                    <h4 class="job__title trending-job-title">
+                                        <a href="#">Online Survey Specialist</a>
+                                    </h4>
+                                    <p class="job__company trending-company">Research Corp India</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-2 ml-auto trending-location"><i class="fa fa-map-marker job__location"></i>
+                            Remote
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-3 ml-auto trending-time">
+                            <i class="fa fa-clock-o"></i> Posted 1 week ago
+                        </div>
+                        <div class="col-sm-12 col-md-2 col-lg-1 trending-action">
+                            <div class="job__star trending-star">
+                                <a href="#" data-toggle="tooltip" data-placement="top" title="Save to favourites" class="job__star__link trending-star-link">
+                                    <i class="fa fa-star"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="job-listing job-listing-enhanced job-listing--last">
+                    <div class="row align-items-center">
+                        <div class="col-md-12 col-lg-6">
+                            <div class="row align-items-center">
+                                <div class="col-2">
+                                    <img src="{% static 'img/company-1.png' %}" alt="Company" class="img-fluid company-logo-thumbnail">
+                                </div>
+                                <div class="col-10">
+                                    <h4 class="job__title trending-job-title">
+                                        <a href="#">Document Scanner</a>
+                                    </h4>
+                                    <p class="job__company trending-company">Digital Services Ltd</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-2 ml-auto trending-location"><i class="fa fa-map-marker job__location"></i>
+                            Part-time
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-3 ml-auto trending-time">
+                            <i class="fa fa-clock-o"></i> Posted 3 days ago
+                        </div>
+                        <div class="col-sm-12 col-md-2 col-lg-1 trending-action">
+                            <div class="job__star trending-star">
+                                <a href="#" data-toggle="tooltip" data-placement="top" title="Save to favourites" class="job__star__link trending-star-link">
+                                    <i class="fa fa-star"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="job-listing job-listing-enhanced job-listing--last">
+                    <div class="row align-items-center">
+                        <div class="col-md-12 col-lg-6">
+                            <div class="row align-items-center">
+                                <div class="col-2">
+                                    <img src="{% static 'img/company-1.png' %}" alt="Company" class="img-fluid company-logo-thumbnail">
+                                </div>
+                                <div class="col-10">
+                                    <h4 class="job__title trending-job-title">
+                                        <a href="#">Email Support Assistant</a>
+                                    </h4>
+                                    <p class="job__company trending-company">Customer Care Solutions</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-2 ml-auto trending-location"><i class="fa fa-map-marker job__location"></i>
+                            Work from Home
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-3 ml-auto trending-time">
+                            <i class="fa fa-clock-o"></i> Posted 5 days ago
+                        </div>
+                        <div class="col-sm-12 col-md-2 col-lg-1 trending-action">
+                            <div class="job__star trending-star">
+                                <a href="#" data-toggle="tooltip" data-placement="top" title="Save to favourites" class="job__star__link trending-star-link">
+                                    <i class="fa fa-star"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="job-listing job-listing-enhanced job-listing--last">
+                    <div class="row align-items-center">
+                        <div class="col-md-12 col-lg-6">
+                            <div class="row align-items-center">
+                                <div class="col-2">
+                                    <img src="{% static 'img/company-1.png' %}" alt="Company" class="img-fluid company-logo-thumbnail">
+                                </div>
+                                <div class="col-10">
+                                    <h4 class="job__title trending-job-title">
+                                        <a href="#">Social Media Coordinator</a>
+                                    </h4>
+                                    <p class="job__company trending-company">Media Services India</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-2 ml-auto trending-location"><i class="fa fa-map-marker job__location"></i>
+                            Remote
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-3 ml-auto trending-time">
+                            <i class="fa fa-clock-o"></i> Posted 1 day ago
+                        </div>
+                        <div class="col-sm-12 col-md-2 col-lg-1 trending-action">
+                            <div class="job__star trending-star">
+                                <a href="#" data-toggle="tooltip" data-placement="top" title="Save to favourites" class="job__star__link trending-star-link">
+                                    <i class="fa fa-star"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="job-listing job-listing-enhanced job-listing--last">
+                    <div class="row align-items-center">
+                        <div class="col-md-12 col-lg-6">
+                            <div class="row align-items-center">
+                                <div class="col-2">
+                                    <img src="{% static 'img/company-1.png' %}" alt="Company" class="img-fluid company-logo-thumbnail">
+                                </div>
+                                <div class="col-10">
+                                    <h4 class="job__title trending-job-title">
+                                        <a href="#">Quality Assurance Tester</a>
+                                    </h4>
+                                    <p class="job__company trending-company">Software Solutions Pvt Ltd</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-2 ml-auto trending-location"><i class="fa fa-map-marker job__location"></i>
+                            Part-time
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-3 ml-auto trending-time">
+                            <i class="fa fa-clock-o"></i> Posted 4 days ago
+                        </div>
+                        <div class="col-sm-12 col-md-2 col-lg-1 trending-action">
+                            <div class="job__star trending-star">
+                                <a href="#" data-toggle="tooltip" data-placement="top" title="Save to favourites" class="job__star__link trending-star-link">
+                                    <i class="fa fa-star"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="job-listing job-listing-enhanced job-listing--last">
+                    <div class="row align-items-center">
+                        <div class="col-md-12 col-lg-6">
+                            <div class="row align-items-center">
+                                <div class="col-2">
+                                    <img src="{% static 'img/company-1.png' %}" alt="Company" class="img-fluid company-logo-thumbnail">
+                                </div>
+                                <div class="col-10">
+                                    <h4 class="job__title trending-job-title">
+                                        <a href="#">Appointment Scheduler</a>
+                                    </h4>
+                                    <p class="job__company trending-company">Healthcare Services</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-2 ml-auto trending-location"><i class="fa fa-map-marker job__location"></i>
+                            Work from Home
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-3 ml-auto trending-time">
+                            <i class="fa fa-clock-o"></i> Posted 6 days ago
+                        </div>
+                        <div class="col-sm-12 col-md-2 col-lg-1 trending-action">
+                            <div class="job__star trending-star">
+                                <a href="#" data-toggle="tooltip" data-placement="top" title="Save to favourites" class="job__star__link trending-star-link">
+                                    <i class="fa fa-star"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="job-listing job-listing-enhanced job-listing--last">
+                    <div class="row align-items-center">
+                        <div class="col-md-12 col-lg-6">
+                            <div class="row align-items-center">
+                                <div class="col-2">
+                                    <img src="{% static 'img/company-1.png' %}" alt="Company" class="img-fluid company-logo-thumbnail">
+                                </div>
+                                <div class="col-10">
+                                    <h4 class="job__title trending-job-title">
+                                        <a href="#">Lead Generation Specialist</a>
+                                    </h4>
+                                    <p class="job__company trending-company">Marketing Solutions India</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-2 ml-auto trending-location"><i class="fa fa-map-marker job__location"></i>
+                            Remote
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-3 ml-auto trending-time">
+                            <i class="fa fa-clock-o"></i> Posted 2 weeks ago
+                        </div>
+                        <div class="col-sm-12 col-md-2 col-lg-1 trending-action">
+                            <div class="job__star trending-star">
+                                <a href="#" data-toggle="tooltip" data-placement="top" title="Save to favourites" class="job__star__link trending-star-link">
+                                    <i class="fa fa-star"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    {% endif %}
+    <section class="section-divider cta-section">
+        <div class="overlay cta-overlay"></div>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12 text-center cta-content">
+                    <h3 class="cta-title">Ready to find your perfect job?</h3>
+                    <p class="cta-subtitle">Start searching for your new job now and accelerate your career! </p>
+                    <p><a href="{% url 'jobs:jobs' %}" class="btn btn-outline-light btn-lg cta-button"><i class="fa fa-search"></i> Explore Job Offers </a></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

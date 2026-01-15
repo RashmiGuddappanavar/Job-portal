@@ -1,0 +1,418 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Recruiter Dashboard{% endblock %}
+
+{% block dashboard_stats %}
+<div class="stat-card">
+    <div class="stat-number" id="assignedJobs">{{ stats.assigned_jobs|default:0 }}</div>
+    <div class="stat-label">Assigned Jobs</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-briefcase text-primary"></i>
+            {{ stats.active_jobs|default:0 }} active
+        </small>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-number" id="totalReviews">{{ stats.total_reviews|default:0 }}</div>
+    <div class="stat-label">Applications Reviewed</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-clock text-warning"></i>
+            {{ stats.pending_reviews|default:0 }} pending
+        </small>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-number" id="shortlistedCount">{{ stats.shortlisted_count|default:0 }}</div>
+    <div class="stat-label">Candidates Shortlisted</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-star text-success"></i>
+            {{ stats.avg_rating|default:"0.0"|floatformat:1 }} avg rating
+        </small>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-number" id="successRate">{{ stats.success_rate|default:0 }}</div>
+    <div class="stat-label">Success Rate</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-trophy text-info"></i>
+            {{ stats.placements|default:0 }} placements
+        </small>
+    </div>
+</div>
+{% endblock %}
+
+{% block main_content %}
+<div class="section-title">
+    <i class="fas fa-tasks mr-2"></i>
+    My Assignments
+</div>
+
+<!-- Assigned Jobs Table -->
+<div class="table-responsive mb-4">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Job Title</th>
+                <th>Company</th>
+                <th>Applications</th>
+                <th>Shortlisted</th>
+                <th>Status</th>
+                <th>Deadline</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in assigned_jobs %}
+            <tr>
+                <td>
+                    <div>
+                        <div class="font-weight-bold">{{ job.title }}</div>
+                        <small class="text-muted">{{ job.location }} • {{ job.job_type }}</small>
+                    </div>
+                </td>
+                <td>{{ job.company.name }}</td>
+                <td>
+                    <span class="badge badge-info-custom">{{ job.applications_count }}</span>
+                </td>
+                <td>
+                    <span class="badge badge-success-custom">{{ job.shortlisted_count }}</span>
+                </td>
+                <td>
+                    {% if job.status == 'published' %}
+                        <span class="badge badge-success-custom">Active</span>
+                    {% elif job.status == 'closed' %}
+                        <span class="badge badge-secondary">Closed</span>
+                    {% elif job.status == 'on_hold' %}
+                        <span class="badge badge-warning-custom">On Hold</span>
+                    {% else %}
+                        <span class="badge badge-info-custom">{{ job.status|title }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ job.close_date|date:"M d, Y" }}</td>
+                <td>
+                    <a href="{% url 'hr_system:recruiter_job_applications' job.id %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-users"></i> Review
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" class="text-center text-muted py-4">
+                    <i class="fas fa-briefcase fa-2x mb-2"></i>
+                    <br>No jobs assigned yet
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Performance Charts -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="chart-container">
+            <canvas id="performanceChart"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-container">
+            <canvas id="activityChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="section-title">
+    <i class="fas fa-history mr-2"></i>
+    Recent Activity
+</div>
+
+<div class="timeline">
+    {% for activity in recent_activities %}
+    <div class="timeline-item mb-3">
+        <div class="timeline-marker bg-primary"></div>
+        <div class="timeline-content">
+            <div class="d-flex justify-content-between">
+                <h6 class="mb-1">{{ activity.title }}</h6>
+                <small class="text-muted">{{ activity.timestamp|timesince }}</small>
+            </div>
+            <p class="mb-1">{{ activity.description }}</p>
+            {% if activity.job %}
+                <small class="text-muted">Job: {{ activity.job.title }}</small>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <p class="text-muted text-center py-4">
+        <i class="fas fa-clock fa-2x mb-2"></i>
+        <br>No recent activity
+    </p>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block sidebar_content %}
+<!-- Quick Actions -->
+<div class="section-title">
+    <i class="fas fa-bolt mr-2"></i>
+    Quick Actions
+</div>
+
+<div class="d-grid gap-2 mb-4">
+    <a href="{% url 'hr_system:recruiter_assigned_jobs' %}" class="btn btn-primary-custom">
+        <i class="fas fa-briefcase mr-2"></i>My Assignments
+    </a>
+    <a href="{% url 'hr_system:recruiter_applications' %}" class="btn btn-outline-primary">
+        <i class="fas fa-users mr-2"></i>Review Applications
+    </a>
+    <a href="{% url 'hr_system:recruiter_interviews' %}" class="btn btn-outline-primary">
+        <i class="fas fa-calendar-alt mr-2"></i>Schedule Interviews
+    </a>
+    <a href="{% url 'hr_system:recruiter_messages' %}" class="btn btn-outline-primary">
+        <i class="fas fa-envelope mr-2"></i>Messages
+    </a>
+</div>
+
+<!-- Today's Schedule -->
+<div class="section-title">
+    <i class="fas fa-calendar-day mr-2"></i>
+    Today's Schedule
+</div>
+
+{% for interview in todays_interviews %}
+<div class="mb-3 p-3 border rounded">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <h6 class="mb-1">{{ interview.candidate.get_full_name }}</h6>
+            <small class="text-muted">{{ interview.job.title }}</small>
+        </div>
+        <small class="text-primary font-weight-bold">{{ interview.interview_date|date:"H:i" }}</small>
+    </div>
+    <div class="mt-2">
+        <span class="badge badge-info-custom">{{ interview.interview_type|title }}</span>
+        {% if interview.interview_type == 'video' %}
+            <a href="{{ interview.meeting_link }}" target="_blank" class="btn btn-sm btn-outline-primary ml-2">
+                <i class="fas fa-video"></i> Join
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% empty %}
+<p class="text-muted small">No interviews scheduled for today</p>
+{% endfor %}
+
+<!-- Performance Summary -->
+<div class="section-title">
+    <i class="fas fa-chart-bar mr-2"></i>
+    This Month
+</div>
+
+<div class="performance-metrics">
+    <div class="metric-item">
+        <span class="metric-label">Applications Reviewed:</span>
+        <span class="metric-value">{{ monthly_stats.applications_reviewed|default:0 }}</span>
+    </div>
+    <div class="metric-item">
+        <span class="metric-label">Candidates Shortlisted:</span>
+        <span class="metric-value">{{ monthly_stats.shortlisted|default:0 }}</span>
+    </div>
+    <div class="metric-item">
+        <span class="metric-label">Interviews Scheduled:</span>
+        <span class="metric-value">{{ monthly_stats.interviews_scheduled|default:0 }}</span>
+    </div>
+    <div class="metric-item">
+        <span class="metric-label">Offers Made:</span>
+        <span class="metric-value">{{ monthly_stats.offers_made|default:0 }}</span>
+    </div>
+</div>
+
+<style>
+.performance-metrics {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+}
+
+.metric-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #dee2e6;
+}
+
+.metric-item:last-child {
+    border-bottom: none;
+}
+
+.metric-label {
+    font-size: 0.9em;
+    color: #666;
+}
+
+.metric-value {
+    font-weight: bold;
+    color: #333;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 30px;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #e9ecef;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -22px;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #007bff;
+}
+
+.timeline-content {
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Performance data from Django template
+const performanceLabels = JSON.parse('{{ performance_trends.labels|default:"[]"|escapejs }}');
+const performanceData = JSON.parse('{{ performance_trends.data|default:"[]"|escapejs }}');
+const activityLabels = JSON.parse('{{ activity_trends.labels|default:"[]"|escapejs }}');
+const activityData = JSON.parse('{{ activity_trends.data|default:"[]"|escapejs }}');
+
+// Performance Chart
+const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+const performanceChart = new Chart(performanceCtx, {
+    type: 'bar',
+    data: {
+        labels: performanceLabels,
+        datasets: [{
+            label: 'Applications Reviewed',
+            data: performanceData,
+            backgroundColor: '#667eea',
+            borderColor: '#5a67d8',
+            borderWidth: 1
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            title: {
+                display: true,
+                text: 'Monthly Performance'
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Activity Chart
+const activityCtx = document.getElementById('activityChart').getContext('2d');
+const activityChart = new Chart(activityCtx, {
+    type: 'line',
+    data: {
+        labels: activityLabels,
+        datasets: [{
+            label: 'Daily Activity',
+            data: activityData,
+            borderColor: '#48bb78',
+            backgroundColor: 'rgba(72, 187, 120, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            title: {
+                display: true,
+                text: 'Activity Trends'
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Real-time updates for recruiter stats
+function updateRecruiterStats() {
+    fetch('/api/recruiter/stats/', {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.assigned_jobs !== undefined) {
+            document.getElementById('assignedJobs').textContent = data.assigned_jobs;
+        }
+        if (data.total_reviews !== undefined) {
+            document.getElementById('totalReviews').textContent = data.total_reviews;
+        }
+        if (data.shortlisted_count !== undefined) {
+            document.getElementById('shortlistedCount').textContent = data.shortlisted_count;
+        }
+        if (data.success_rate !== undefined) {
+            document.getElementById('successRate').textContent = data.success_rate + '%';
+        }
+    })
+    .catch(error => {
+        console.log('Error updating recruiter stats:', error);
+    });
+}
+
+// Update stats every 60 seconds
+setInterval(updateRecruiterStats, 60000);
+
+// WebSocket connection for real-time updates
+function initializeWebSocket() {
+    console.log('WebSocket connection initialized for recruiter dashboard');
+}
+
+// Initialize WebSocket on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initializeWebSocket();
+});
+</script>
+{% endblock %}

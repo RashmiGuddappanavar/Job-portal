@@ -1,0 +1,58 @@
+{% extends 'emails/base_email.html' %}
+
+{% block email_content %}
+<h2>Job Offer Received</h2>
+
+<div class="highlight">
+    Congratulations! You have received a job offer for <strong>{{ job.title }}</strong> at <strong>{{ company.name }}</strong>.
+</div>
+
+<p>Dear {{ candidate.get_full_name }},</p>
+
+<p>Excellent news! After careful consideration of your application and interview performance, we are pleased to extend a job offer for the position of {{ job.title }} at {{ company.name }}.</p>
+
+<p><strong>Offer Details:</strong></p>
+
+<div class="highlight">
+    <ul>
+        <li><strong>Position:</strong> {{ job.title }}</li>
+        <li><strong>Department:</strong> {{ job.department|default:"Not specified" }}</li>
+        <li><strong>Location:</strong> {{ job.location }} ({{ job.location_type }})</li>
+        <li><strong>Employment Type:</strong> {{ job.job_type|title }}</li>
+        {% if offer.salary %}
+        <li><strong>Salary:</strong> {{ offer.currency }} {{ offer.salary|floatformat:0 }} per {{ 'year' if job.job_type == 'full-time' else 'hour' if job.job_type == 'part-time' else 'project' }}</li>
+        {% endif %}
+        {% if offer.start_date %}
+        <li><strong>Start Date:</strong> {{ offer.start_date|date:"l, F j, Y" }}</li>
+        {% endif %}
+    </ul>
+</div>
+
+{% if offer.benefits %}
+<p><strong>Benefits & Perks:</strong></p>
+<div class="highlight">
+    {{ offer.benefits }}
+</div>
+{% endif %}
+
+<p><strong>Next Steps:</strong></p>
+<ol>
+    <li>Review the complete offer details in your dashboard</li>
+    <li>Accept or decline the offer within {{ offer.offer_validity|default:"7 days" }}</li>
+    <li>Contact us if you have any questions or need clarification</li>
+    <li>Once accepted, we'll coordinate onboarding and paperwork</li>
+</ol>
+
+<div style="text-align: center; margin: 30px 0;">
+    <a href="#" class="btn">View Full Offer</a>
+    <a href="#" class="btn">Accept Offer</a>
+    <a href="#" class="btn">Contact HR</a>
+</div>
+
+<p>Congratulations once again on this achievement! We look forward to welcoming you to the {{ company.name }} team.</p>
+
+<p>Best regards,<br>
+{{ company.name }} Recruitment Team<br>
+{{ employer.user.get_full_name }}<br>
+HR Manager</p>
+{% endblock %}

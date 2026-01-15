@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load is_already_applied %}
+{% load humanize %}
+{% block title %}
+    Job details
+{% endblock %}
+
+{% block content %}
+
+    <section class="job-detail-header">
+        <div class="container">
+            <div class="job-detail-hero">
+                <h1 class="heading job-detail-title">{{ job.title }}<br>
+                    <small class="job-detail-company">at <a href="#" class="company-link"> {{ job.company_name }}</a></small>
+                </h1>
+                <div class="job-detail-metadata">
+                    <span class="metadata-item"><i class="fa fa-map-marker metadata-icon"></i> {{ job.location }}</span>
+                    <span class="metadata-item"><i class="fa fa-clock-o metadata-icon"></i> Posted {{ job.created_at|timesince }} ago</span>
+                    {% if job.type == '1' %}
+                        <span class="badge job-type-full-time">Full time</span>
+                    {% elif job.type == '2' %}
+                        <span class="badge job-type-part-time">Part time</span>
+                    {% else %}
+                        <span class="badge job-type-internship">Internship</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+    <section class="job-detail-content">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="job-detail-card">
+                        <div class="detail-section">
+                            <h3 class="detail-section-title"><i class="fa fa-briefcase detail-icon"></i> Job Details</h3>
+                            <div class="job-details-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">Category:</span>
+                                    <span class="detail-value">{{ job.category }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Last Application Date:</span>
+                                    <span class="detail-value">{{ job.last_date|date }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Vacancies:</span>
+                                    <span class="detail-value detail-highlight">{{ job.vacancy }}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Salary:</span>
+                                    <span class="detail-value detail-salary">{% if job.salary > 0 %}<i class="fa fa-inr"></i> {{ job.salary | intcomma }}/Month{% else %}<span class="badge badge-info">Negotiable</span>{% endif %}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="detail-section" style="margin-top: 30px;">
+                            <h3 class="detail-section-title"><i class="fa fa-tags detail-icon"></i> Required Skills</h3>
+                            <div class="job-tags-list">
+                                {% for tag in job.tags.all %}
+                                    <span class="skill-tag">{{ tag.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="detail-section" style="margin-top: 30px;">
+                            <h3 class="detail-section-title"><i class="fa fa-file-text detail-icon"></i> Job Description</h3>
+                            <div class="job-description-content">
+                                <p>{{ job.description | safe }}</p>
+                            </div>
+                        </div>
+                    <div class="job-detail__apply-bottom detail-apply-section">
+                        {% if request.user.is_authenticated and user.role == 'employee' %}
+                            {% is_already_applied job request.user as is_applied %}
+                            {% if is_applied %}
+                                <button type="button" class="btn btn-success btn-lg btn-apply-already" disabled>
+                                    <i class="fa fa-check-circle"></i> Already Applied
+                                </button>
+                            {% else %}
+                                <form action="{% url 'jobs:apply-job' job.id %}" method="post" class="apply-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="job" value="{{ job.id }}">
+                                    <button type="submit" class="btn btn-primary btn-lg btn-apply">
+                                        <i class="fa fa-send"></i> Apply for this Job
+                                    </button>
+                                </form>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-1"></div>
+                <div class="col-lg-3">
+                    <h4>About {{ job.company_name }}</h4>
+                    <p class="job-detail__company-description">{{ job.company_description | safe }}</p>
+                    <p class="job-detail__social social social--outline">
+                        <a href="{{ job.website }}" data-toggle="tooltip" data-placement="top" title="Website"
+                           class="link">
+                            <i class="fa fa-link"></i>
+                        </a>
+                        <a href="#" data-toggle="tooltip" data-placement="top" title="Twitter" class="twitter">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                        <a href="#" data-toggle="tooltip" data-placement="top" title="Facebook" class="facebook">
+                            <i class="fa fa-facebook"></i>
+                        </a>
+                    </p>
+                    {% if user.is_authenticated and user.role == 'employee' %}
+                        <div class="job-detail__apply-top">
+                            {% if is_applied %}
+                                <input type="button" class="btn btn-outline-white-primary" value="Already applied"/>
+                            {% else %}
+                                <form action="{% url 'jobs:apply-job' job.id %}" method="post">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="job" value="{{ job.id }}">
+                                    <input type="submit" class="btn btn-outline-white-primary"
+                                           value="Apply for this job"/>
+                                </form>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

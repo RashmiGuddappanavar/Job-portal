@@ -1,0 +1,494 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Candidate Dashboard{% endblock %}
+
+{% block dashboard_stats %}
+<div class="stat-card">
+    <div class="stat-number" id="totalApplications">{{ stats.total_applications|default:0 }}</div>
+    <div class="stat-label">Applications Sent</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-paper-plane text-primary"></i>
+            {{ stats.applications_this_week|default:0 }} this week
+        </small>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-number" id="interviewsScheduled">{{ stats.interviews_scheduled|default:0 }}</div>
+    <div class="stat-label">Interviews Scheduled</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-calendar-check text-success"></i>
+            {{ stats.upcoming_interviews|default:0 }} upcoming
+        </small>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-number" id="profileViews">{{ stats.profile_views|default:0 }}</div>
+    <div class="stat-label">Profile Views</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-eye text-info"></i>
+            {{ stats.views_this_week|default:0 }} this week
+        </small>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-number" id="profileCompletion">{{ stats.profile_completion|default:0 }}%</div>
+    <div class="stat-label">Profile Complete</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-star text-warning"></i>
+            {{ stats.completion_level|default:"Basic" }}
+        </small>
+    </div>
+</div>
+{% endblock %}
+
+{% block main_content %}
+<!-- Profile Completion Progress Bar -->
+{% if stats.profile_completion < 100 %}
+<div class="alert alert-info mb-4">
+    <div class="d-flex align-items-center">
+        <i class="fas fa-info-circle mr-3"></i>
+        <div class="flex-grow-1">
+            <strong>Complete your profile</strong> to increase visibility to employers
+            <div class="progress mt-2 progress-custom">
+                <div class="progress-bar bg-info" role="progressbar"
+                     aria-valuenow="{{ stats.profile_completion|default:0 }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+        <a href="{% url 'hr_system:candidate_profile' %}" class="btn btn-sm btn-outline-primary ml-3">
+            Complete Now
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Application Status Overview -->
+<div class="section-title">
+    <i class="fas fa-chart-pie mr-2"></i>
+    Application Status
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="chart-container">
+            <canvas id="applicationStatusChart"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="status-summary">
+            <div class="status-item">
+                <span class="status-dot status-applied"></span>
+                <span class="status-text">Applied: {{ application_counts.applied|default:0 }}</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot status-reviewed"></span>
+                <span class="status-text">Reviewed: {{ application_counts.reviewed|default:0 }}</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot status-shortlisted"></span>
+                <span class="status-text">Shortlisted: {{ application_counts.shortlisted|default:0 }}</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot status-interviewed"></span>
+                <span class="status-text">Interview: {{ application_counts.interviewed|default:0 }}</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot status-offer"></span>
+                <span class="status-text">Offer: {{ application_counts.offers|default:0 }}</span>
+            </div>
+            <div class="status-item">
+                <span class="status-dot status-hired"></span>
+                <span class="status-text">Hired: {{ application_counts.hired|default:0 }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Applications -->
+<div class="section-title">
+    <i class="fas fa-clock mr-2"></i>
+    Recent Applications
+</div>
+
+<div class="table-responsive mb-4">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Job Title</th>
+                <th>Company</th>
+                <th>Applied Date</th>
+                <th>Status</th>
+                <th>Last Update</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="recentApplicationsTable">
+            {% for application in recent_applications %}
+            <tr>
+                <td>
+                    <div class="font-weight-bold">{{ application.job.title }}</div>
+                    <small class="text-muted">{{ application.job.location }}</small>
+                </td>
+                <td>{{ application.job.company.name }}</td>
+                <td>{{ application.applied_date|date:"M d, Y" }}</td>
+                <td>
+                    {% if application.status == 'applied' %}
+                        <span class="badge badge-warning-custom">Applied</span>
+                    {% elif application.status == 'reviewed' %}
+                        <span class="badge badge-info-custom">Reviewed</span>
+                    {% elif application.status == 'shortlisted' %}
+                        <span class="badge badge-success-custom">Shortlisted</span>
+                    {% elif application.status == 'selected' %}
+                        <span class="badge badge-success-custom">Selected</span>
+                    {% elif application.status == 'offer_sent' %}
+                        <span class="badge badge-primary">Offer Sent</span>
+                    {% elif application.status == 'accepted' %}
+                        <span class="badge badge-success-custom">Accepted</span>
+                    {% elif application.status == 'joined' %}
+                        <span class="badge badge-success-custom">Joined</span>
+                    {% else %}
+                        <span class="badge badge-secondary">{{ application.status|title }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ application.status_updated_date|date:"M d, Y" }}</td>
+                <td>
+                    <a href="{% url 'hr_system:candidate_application_detail' application.id %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                    <i class="fas fa-file-alt fa-2x mb-2"></i>
+                    <br>No applications yet
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Recommended Jobs -->
+<div class="section-title">
+    <i class="fas fa-lightbulb mr-2"></i>
+    Recommended for You
+</div>
+
+<div class="row">
+    {% for job in recommended_jobs %}
+    <div class="col-lg-6 mb-3">
+        <div class="job-card p-3 border rounded">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    <h6 class="mb-1">{{ job.title }}</h6>
+                    <small class="text-muted">{{ job.company.name }} • {{ job.location }}</small>
+                </div>
+                <span class="badge badge-success-custom">{{ job.job_type }}</span>
+            </div>
+            <p class="text-muted small mb-2">{{ job.description|truncatechars:100 }}</p>
+            <div class="d-flex justify-content-between align-items-center">
+                <small class="text-muted">
+                    <i class="fas fa-clock mr-1"></i>
+                    Posted {{ job.posted_date|timesince }}
+                </small>
+                <a href="{% url 'jobs:jobs-detail' job.id %}" class="btn btn-sm btn-primary-custom">
+                    Apply Now
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center text-muted py-4">
+        <i class="fas fa-search fa-2x mb-2"></i>
+        <br>No recommendations available yet
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block sidebar_content %}
+<!-- Quick Actions -->
+<div class="section-title">
+    <i class="fas fa-bolt mr-2"></i>
+    Quick Actions
+</div>
+
+<div class="d-grid gap-2 mb-4">
+    <a href="{% url 'hr_system:candidate_profile' %}" class="btn btn-primary-custom">
+        <i class="fas fa-user-edit mr-2"></i>Update Profile
+    </a>
+    <a href="{% url 'jobs:jobs' %}" class="btn btn-outline-primary">
+        <i class="fas fa-search mr-2"></i>Browse Jobs
+    </a>
+    <a href="{% url 'hr_system:candidate_applications' %}" class="btn btn-outline-primary">
+        <i class="fas fa-file-alt mr-2"></i>My Applications
+    </a>
+    <a href="{% url 'hr_system:candidate_saved_jobs' %}" class="btn btn-outline-primary">
+        <i class="fas fa-heart mr-2"></i>Saved Jobs
+    </a>
+</div>
+
+<!-- Upcoming Interviews -->
+<div class="section-title">
+    <i class="fas fa-calendar-alt mr-2"></i>
+    Upcoming Interviews
+</div>
+
+{% for interview in upcoming_interviews %}
+<div class="interview-card mb-3 p-3 border rounded">
+    <div class="d-flex justify-content-between align-items-start mb-2">
+        <div>
+            <h6 class="mb-1">{{ interview.job.title }}</h6>
+            <small class="text-muted">{{ interview.job.company.name }}</small>
+        </div>
+        <span class="badge badge-info-custom">{{ interview.interview_type|title }}</span>
+    </div>
+    <div class="mb-2">
+        <i class="fas fa-calendar mr-2"></i>
+        <strong>{{ interview.interview_date|date:"M d, Y" }}</strong>
+        <br>
+        <i class="fas fa-clock mr-2"></i>
+        {{ interview.interview_date|date:"H:i" }}
+    </div>
+    {% if interview.description %}
+        <p class="text-muted small mb-2">{{ interview.description }}</p>
+    {% endif %}
+    {% if interview.interview_type == 'video' and interview.meeting_link %}
+        <a href="{{ interview.meeting_link }}" target="_blank" class="btn btn-sm btn-outline-primary">
+            <i class="fas fa-video mr-1"></i>Join Meeting
+        </a>
+    {% endif %}
+</div>
+{% empty %}
+<p class="text-muted small">No upcoming interviews</p>
+{% endfor %}
+
+<!-- Profile Tips -->
+<div class="section-title">
+    <i class="fas fa-lightbulb mr-2"></i>
+    Profile Tips
+</div>
+
+<div class="profile-tips">
+    {% if not user.candidate_profile.headline %}
+        <div class="tip-item">
+            <i class="fas fa-plus-circle text-primary mr-2"></i>
+            <span>Add a professional headline</span>
+        </div>
+    {% endif %}
+    {% if not user.candidate_profile.skills.exists %}
+        <div class="tip-item">
+            <i class="fas fa-plus-circle text-primary mr-2"></i>
+            <span>Add your skills</span>
+        </div>
+    {% endif %}
+    {% if not user.candidate_profile.experience.exists %}
+        <div class="tip-item">
+            <i class="fas fa-plus-circle text-primary mr-2"></i>
+            <span>Add work experience</span>
+        </div>
+    {% endif %}
+    {% if not user.candidate_profile.resume %}
+        <div class="tip-item">
+            <i class="fas fa-plus-circle text-primary mr-2"></i>
+            <span>Upload your resume</span>
+        </div>
+    {% endif %}
+    {% if user.candidate_profile.profile_completion < 80 %}
+        <div class="tip-item">
+            <i class="fas fa-arrow-up text-success mr-2"></i>
+            <span>Complete your profile to 80%+</span>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Recent Messages -->
+<div class="section-title">
+    <i class="fas fa-envelope mr-2"></i>
+    Recent Messages
+</div>
+
+{% for message in recent_messages %}
+<div class="message-item mb-2 p-2 border rounded">
+    <div class="d-flex justify-content-between">
+        <small class="font-weight-bold">{{ message.sender.get_full_name }}</small>
+        <small class="text-muted">{{ message.created_at|timesince }}</small>
+    </div>
+    <p class="mb-1 small">{{ message.subject }}</p>
+    {% if not message.is_read %}
+        <span class="badge badge-primary badge-sm">New</span>
+    {% endif %}
+</div>
+{% empty %}
+<p class="text-muted small">No messages yet</p>
+{% endfor %}
+
+<style>
+.progress-custom {
+    height: 8px;
+}
+
+.status-summary {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.status-item:last-child {
+    border-bottom: none;
+}
+
+.status-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 12px;
+}
+
+.status-applied { background-color: #FF9800; }
+.status-reviewed { background-color: #2196F3; }
+.status-shortlisted { background-color: #4CAF50; }
+.status-interviewed { background-color: #9C27B0; }
+.status-offer { background-color: #FF5722; }
+.status-hired { background-color: #795548; }
+
+.job-card {
+    background: white;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.job-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.interview-card {
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+}
+
+.profile-tips {
+    background: #fff3cd;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #ffeaa7;
+}
+
+.tip-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+}
+
+.message-item {
+    background: white;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.message-item:hover {
+    background: #f8f9fa;
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Application status data from Django template
+const statusLabels = JSON.parse('{{ status_chart.labels|default:"[\"Applied\", \"Reviewed\", \"Shortlisted\", \"Interview\", \"Offer\", \"Hired\"]"|escapejs }}');
+const statusData = JSON.parse('{{ status_chart.data|default:"[0,0,0,0,0,0]"|escapejs }}');
+
+// Application Status Chart
+const statusCtx = document.getElementById('applicationStatusChart').getContext('2d');
+const statusChart = new Chart(statusCtx, {
+    type: 'doughnut',
+    data: {
+        labels: statusLabels,
+        datasets: [{
+            data: statusData,
+            backgroundColor: [
+                '#FF9800',  // Applied
+                '#2196F3',  // Reviewed
+                '#4CAF50',  // Shortlisted
+                '#9C27B0',  // Interview
+                '#FF5722',  // Offer
+                '#795548'   // Hired
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            title: {
+                display: true,
+                text: 'Application Status Distribution'
+            },
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Real-time updates for candidate stats
+function updateCandidateStats() {
+    fetch('/api/candidate/stats/', {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.total_applications !== undefined) {
+            document.getElementById('totalApplications').textContent = data.total_applications;
+        }
+        if (data.interviews_scheduled !== undefined) {
+            document.getElementById('interviewsScheduled').textContent = data.interviews_scheduled;
+        }
+        if (data.profile_views !== undefined) {
+            document.getElementById('profileViews').textContent = data.profile_views;
+        }
+        if (data.profile_completion !== undefined) {
+            document.getElementById('profileCompletion').textContent = data.profile_completion + '%';
+        }
+    })
+    .catch(error => {
+        console.log('Error updating candidate stats:', error);
+    });
+}
+
+// Update stats every 60 seconds
+setInterval(updateCandidateStats, 60000);
+
+// WebSocket connection for real-time updates
+function initializeWebSocket() {
+    console.log('WebSocket connection initialized for candidate dashboard');
+}
+
+// Initialize WebSocket on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initializeWebSocket();
+});
+</script>
+{% endblock %}

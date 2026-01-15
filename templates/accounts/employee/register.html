@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% block title %}Register - Job Seeker{% endblock %}
+
+{% block content %}
+<section class="register-section">
+    <div class="container-fluid">
+        <div class="row min-vh-100">
+            <!-- Left Column: Illustration and Benefits -->
+            <div class="col-lg-6 d-flex align-items-center justify-content-center bg-primary text-white p-5">
+                <div class="text-center">
+                    <div class="mb-4">
+                        <!-- SVG Illustration placeholder -->
+                        <svg width="120" height="120" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M12 2L13.09 8.26L20 9L13.09 9.74L12 16L10.91 9.74L4 9L10.91 8.26L12 2Z" fill="currentColor"/>
+                            <path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22ZM12 4C16.4183 4 20 7.58172 20 12C20 16.4183 16.4183 20 12 20C7.58172 20 4 16.4183 4 12C4 7.58172 7.58172 4 12 4Z" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <h2 class="mb-4">Build your professional profile</h2>
+                    <ul class="list-unstyled">
+                        <li class="mb-3"><i class="fas fa-check-circle mr-2"></i> Get job alerts & recommendations</li>
+                        <li class="mb-3"><i class="fas fa-check-circle mr-2"></i> Apply to jobs with one click</li>
+                        <li class="mb-3"><i class="fas fa-check-circle mr-2"></i> Track your applications</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right Column: Registration Form -->
+            <div class="col-lg-6 d-flex align-items-center justify-content-center p-5">
+                <div class="w-100" style="max-width: 400px;">
+                    <div class="text-center mb-4">
+                        <h3 class="mb-2">Create Account</h3>
+                        <p class="text-muted">Join thousands of job seekers</p>
+                    </div>
+
+                    {% if form.errors %}
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                {% for field in form %}
+                                    {% for error in field.errors %}
+                                        <li>{{ error }}</li>
+                                    {% endfor %}
+                                {% endfor %}
+                                {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <form method="post" class="register-form">
+                        {% csrf_token %}
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.full_name.id_for_label }}" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" name="{{ form.full_name.name }}" id="{{ form.full_name.id_for_label }}" placeholder="Enter Full Name" value="{{ form.full_name.value|default:'' }}" required>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">Email ID</label>
+                            <input type="email" class="form-control" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}" placeholder="Enter Email ID" value="{{ form.email.value|default:'' }}" required>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.mobile_number.id_for_label }}" class="form-label">Mobile Number</label>
+                            <input type="text" class="form-control" name="{{ form.mobile_number.name }}" id="{{ form.mobile_number.id_for_label }}" placeholder="+91" value="{{ form.mobile_number.value|default:'' }}" required>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.password1.id_for_label }}" class="form-label">Password</label>
+                            <input type="password" class="form-control" name="{{ form.password1.name }}" id="{{ form.password1.id_for_label }}" placeholder="Min 6 characters" required>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.password2.id_for_label }}" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" name="{{ form.password2.name }}" id="{{ form.password2.id_for_label }}" placeholder="Confirm Password" required>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="{{ form.work_status.id_for_label }}" class="form-label">Work Status</label>
+                            <div class="d-flex">
+                                {% for choice_value, choice_label in form.work_status.field.choices %}
+                                    <div class="form-check mr-4">
+                                        <input class="form-check-input" type="radio" name="{{ form.work_status.name }}" id="id_{{ form.work_status.name }}_{{ forloop.counter }}" value="{{ choice_value }}" {% if form.work_status.value == choice_value %}checked{% endif %} {% if forloop.first %}required{% endif %}>
+                                        <label class="form-check-label" for="id_{{ form.work_status.name }}_{{ forloop.counter }}">{{ choice_label }}</label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% for error in form.work_status.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="{{ form.receive_updates.name }}" id="{{ form.receive_updates.id_for_label }}" {% if form.receive_updates.value %}checked{% endif %}>
+                                <label class="form-check-label" for="{{ form.receive_updates.id_for_label }}">Receive updates via Email / WhatsApp</label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg btn-block mb-3">Register Now</button>
+
+                        <div class="text-center mb-3">
+                            <span class="text-muted">or</span>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-secondary btn-lg btn-block mb-4">
+                            <i class="fab fa-google mr-2"></i>Continue with Google
+                        </button>
+
+                        <div class="text-center">
+                            <a href="{% url 'accounts:login' %}" class="text-decoration-none">Already registered? Login</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+// Real-time form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('.register-form');
+    const inputs = form.querySelectorAll('input[required]');
+    const errorAlert = document.querySelector('.alert-danger');
+
+    // Hide error alert when user starts typing
+    inputs.forEach(input => {
+        input.addEventListener('input', function() {
+            if (errorAlert && errorAlert.style.display !== 'none') {
+                errorAlert.style.display = 'none';
+            }
+        });
+    });
+
+    // Validate radio buttons
+    const radioButtons = form.querySelectorAll('input[type="radio"][name="work_status"]');
+    radioButtons.forEach(radio => {
+        radio.addEventListener('change', function() {
+            if (errorAlert && errorAlert.style.display !== 'none') {
+                errorAlert.style.display = 'none';
+            }
+        });
+    });
+
+    // Form submission validation
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+
+        // Check required text inputs
+        inputs.forEach(input => {
+            if (input.type !== 'radio' && input.type !== 'checkbox' && !input.value.trim()) {
+                isValid = false;
+            }
+        });
+
+        // Check radio buttons
+        const radioGroup = form.querySelectorAll('input[type="radio"][name="work_status"]:checked');
+        if (radioGroup.length === 0) {
+            isValid = false;
+        }
+
+        // Check password confirmation
+        const password1 = form.querySelector('input[name="password1"]');
+        const password2 = form.querySelector('input[name="password2"]');
+        if (password1 && password2 && password1.value !== password2.value) {
+            isValid = false;
+            alert('Passwords do not match!');
+            e.preventDefault();
+            return false;
+        }
+
+        if (!isValid) {
+            e.preventDefault();
+            alert('Please fill in all required fields correctly.');
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}

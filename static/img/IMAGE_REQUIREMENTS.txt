@@ -1,0 +1,71 @@
+Required Images for New Theme:
+
+1. indian-workforce-hero.jpg - Full-width hero background showing professional Indian workforce
+2. indian-professional-1.jpg - Professional Indian person for job card 1
+3. indian-professional-2.jpg - Professional Indian person for job card 2
+4. indian-professional-3.jpg - Professional Indian person for job card 3
+5. indian-office-scene.jpg - Office scene with Indian professionals for trending section
+6. indian-remote-work.jpg - Remote work scene with Indian professionals for CTA section
+7. indian-professional-about.jpg - Professional image for About Us section (right column)
+
+Resume Builder Images:
+8. resume-placeholder.jpg - Placeholder image for resume templates when they fail to load
+
+Animation & Visual Enhancement Images:
+9. process-step-1.svg - Illustration for registration step
+10. process-step-2.svg - Illustration for task completion step
+11. process-step-3.svg - Illustration for payment step
+12. data-entry-illustration.svg - Illustration for data entry category
+13. form-filling-illustration.svg - Illustration for form filling category
+14. typing-work-illustration.svg - Illustration for typing work category
+15. research-tasks-illustration.svg - Illustration for research tasks category
+16. work-from-home-hero-bg.jpg - Hero background showing diverse people working from home
+17. success-story-bg.jpg - Background pattern for testimonials section
+18. stats-counter-bg.jpg - Subtle background for statistics section
+19. mission-values-bg.jpg - Background for mission section
+
+All images should be:
+- High quality (at least 1920x1080 for backgrounds)
+- Professional and trustworthy appearance
+- No flashy or stocky look
+- Show Indian job seekers, students, remote work, office scenes
+
+Animation Requirements:
+- Smooth fade-in animations for sections
+- Counter animations for statistics
+- Hover effects for interactive elements
+- Staggered animations for lists
+- Smooth scroll-triggered animations
+
+Resume template images should be:
+- Size: 400x600px or similar aspect ratio
+- Clear preview of the resume layout
+- Professional and clean appearance
+
+Note: The CSS has been updated to reference these new image files.
+Please replace the current images in static/img/ with these new professional images.
+The resume builder includes fallback handling for missing images.
+
+## Image Audit & Update Summary
+
+### Current Image Usage (by file):
+- **logo-small.png**: Navbar logo (base.html) → **UNCHANGED** (logo should remain)
+- **company-1.png**: Company logos in job cards/lists (multiple templates) → **PARTIALLY UPDATED** (replaced in job card sections)
+- **avatar.png**: User avatars in employer sections → **UNCHANGED** (avatars don't match mapping)
+- **featured1.jpg**: Job card backgrounds (home.html) → **UNCHANGED** (already JPG)
+- **indian-professional-about.jpg**: About section (about_us.html) → **UNCHANGED** (already added)
+
+### PNG → JPG Updates Applied:
+- Job card company logos (company-1.png → indian-professional-1.jpg) in sections matching the mapping:
+  - templates/home.html - Featured jobs section ✓
+  - templates/jobs/jobs.html - Job listings page ✓
+  - templates/jobs/search.html - Search results page ✓
+  - templates/jobs/employee/favorites.html - Favorites page ✓
+- Added onerror fallback to company-1.png for graceful degradation
+- Maintained original image dimensions and responsive behavior
+- Preserved all CSS classes and functionality
+
+### Files Unchanged (as per requirements):
+- templates/base.html - Navbar logo (logo-small.png) - logo should remain unchanged
+- templates/jobs/employer/*.html - User avatars (avatar.png) - don't match section mapping
+- templates/home.html - Trending section company logos (company-1.png) - not in job card section

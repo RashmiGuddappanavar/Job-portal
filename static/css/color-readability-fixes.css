@@ -1,0 +1,678 @@
+/*
+ * PROFESSIONAL COLOR SCHEME & READABILITY FIXES
+ * Django Job Portal - Enhanced Readability & Accessibility
+ * Updated: January 2026
+ */
+
+:root {
+    /* Professional Color Palette */
+    --primary-dark: #2c3e50;
+    --primary-blue: #3498db;
+    --accent-red: #e74c3c;
+    --success-green: #27ae60;
+    --warning-orange: #f39c12;
+    --danger-red: #e74c3c;
+
+    /* Text Colors */
+    --text-dark: #2c3e50;
+    --text-medium: #34495e;
+    --text-light: #7f8c8d;
+    --text-white: #ffffff;
+
+    /* Background Colors */
+    --bg-white: #ffffff;
+    --bg-light: #ecf0f1;
+    --bg-medium: #bdc3c7;
+    --bg-dark: #2c3e50;
+
+    /* Utility Colors */
+    --border-light: #ecf0f1;
+    --shadow-light: rgba(0, 0, 0, 0.1);
+    --shadow-medium: rgba(0, 0, 0, 0.15);
+    --shadow-dark: rgba(0, 0, 0, 0.25);
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+    --gradient-accent: linear-gradient(135deg, #3498db 0%, #e74c3c 100%);
+    --gradient-hero: linear-gradient(135deg, rgba(44, 62, 80, 0.9) 0%, rgba(52, 152, 219, 0.8) 100%);
+}
+
+/* ============= GLOBAL TEXT COLOR FIXES ============= */
+
+/* Change default text color from white to dark */
+body {
+    color: var(--text-dark) !important;
+    background-color: var(--bg-white) !important;
+}
+
+/* Headings - ensure dark text */
+h1, h2, h3, h4, h5, h6 {
+    color: var(--text-dark) !important;
+}
+
+/* Paragraphs and general text */
+p, span, div {
+    color: var(--text-dark);
+}
+
+/* Links - dark text with blue hover */
+a {
+    color: var(--primary-blue);
+}
+
+a:hover {
+    color: var(--primary-dark);
+}
+
+/* ============= HERO SECTION & BACKGROUND IMAGES ============= */
+
+/* Hero section with improved overlay */
+.job-form-section--image {
+    background: var(--gradient-hero),
+                url("../img/meeting.jpg") center center no-repeat !important;
+    background-size: cover !important;
+    position: relative;
+}
+
+.job-form-section--image::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(44, 62, 80, 0.7) !important; /* Darker overlay for better contrast */
+    z-index: 1;
+}
+
+/* Hero content with white text on dark background */
+.job-form-section--image .job-form-box {
+    background: rgba(255, 255, 255, 0.98) !important; /* More opaque for better contrast */
+    color: var(--text-dark) !important;
+    position: relative;
+    z-index: 2;
+}
+
+.job-form-section--image .heading {
+    color: var(--text-dark) !important;
+}
+
+.job-form-section--image .accent {
+    background: var(--gradient-accent);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ============= NAVBAR FIXES ============= */
+
+/* Navbar background and text */
+.navbar {
+    background: var(--gradient-primary) !important;
+    box-shadow: 0 2px 10px var(--shadow-medium) !important;
+}
+
+.navbar ul.navbar-nav>li>a:not(.navbar-btn) {
+    color: var(--text-white) !important;
+    font-weight: 500;
+}
+
+.navbar ul.navbar-nav>li>a:not(.navbar-btn):hover,
+.navbar ul.navbar-nav>li.active>a,
+.navbar ul.navbar-nav>li.show>a {
+    color: var(--primary-blue) !important;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+/* Navbar brand */
+.navbar-brand {
+    color: var(--text-white) !important;
+}
+
+/* Navbar logo size fix - high specificity */
+.navbar .navbar-brand img,
+.navbar-brand img {
+    height: 45px !important;
+    width: auto !important;
+    max-width: 200px !important;
+    object-fit: contain !important;
+    display: inline-block !important;
+}
+
+/* Dropdown menus */
+.dropdown-menu {
+    background: var(--bg-white) !important;
+    border: 1px solid var(--border-light) !important;
+    box-shadow: 0 4px 12px var(--shadow-light) !important;
+}
+
+.dropdown-item {
+    color: var(--text-dark) !important;
+}
+
+.dropdown-item:hover {
+    background: var(--bg-light) !important;
+    color: var(--primary-blue) !important;
+}
+
+/* ============= SECTION DIVIDERS ============= */
+
+/* Section dividers with proper text contrast */
+.section-divider {
+    background: var(--gradient-primary) !important;
+    color: var(--text-white) !important;
+    position: relative;
+}
+
+.section-divider .overlay {
+    background: rgba(44, 62, 80, 0.8) !important; /* Darker overlay */
+}
+
+.section-divider p {
+    color: var(--text-white) !important;
+    font-weight: 300;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* ============= JOB CARDS ============= */
+
+/* Job card backgrounds */
+.box-image-text {
+    background: var(--bg-white) !important;
+    box-shadow: 0 4px 12px var(--shadow-light) !important;
+}
+
+.box-image-text .content h5 {
+    color: var(--text-dark) !important;
+}
+
+.box-image-text .content h5 a {
+    color: var(--text-dark) !important;
+}
+
+.box-image-text .content h5 a:hover {
+    color: var(--primary-blue) !important;
+}
+
+.box-image-text .content p {
+    color: var(--text-light) !important;
+}
+
+/* Job card overlays - improve contrast */
+.box-image-text .bg {
+    background: rgba(0, 0, 0, 0.5) !important; /* Darker overlay */
+}
+
+.box-image-text:hover .bg {
+    background: rgba(52, 152, 219, 0.7) !important; /* Blue overlay on hover */
+}
+
+/* Job card badges */
+.featured-badge {
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+}
+
+.badge-success {
+    background: var(--success-green) !important;
+    color: var(--text-white) !important;
+}
+
+.badge-primary {
+    background: var(--primary-blue) !important;
+    color: var(--text-white) !important;
+}
+
+.badge-warning {
+    background: var(--warning-orange) !important;
+    color: var(--text-white) !important;
+}
+
+.badge-secondary {
+    background: var(--primary-dark) !important;
+    color: var(--text-white) !important;
+}
+
+/* ============= JOB LISTINGS ============= */
+
+.job-listing {
+    background: var(--bg-white) !important;
+    border-left: 4px solid var(--primary-blue) !important;
+    box-shadow: 0 2px 8px var(--shadow-light) !important;
+}
+
+.job-listing:hover {
+    border-left-color: var(--accent-red) !important;
+    box-shadow: 0 4px 16px var(--shadow-medium) !important;
+}
+
+.job__title {
+    color: var(--text-dark) !important;
+}
+
+.job__title a {
+    color: var(--text-dark) !important;
+}
+
+.job__title a:hover {
+    color: var(--primary-blue) !important;
+}
+
+.job__company {
+    color: var(--text-light) !important;
+}
+
+.job__location {
+    color: var(--primary-blue) !important;
+}
+
+/* ============= TRENDING SECTION ============= */
+
+.trending-section {
+    background: linear-gradient(to bottom, #f8f9fa, var(--bg-white)) !important;
+}
+
+.trending-job-title {
+    color: var(--text-dark) !important;
+}
+
+.trending-job-title a {
+    color: var(--text-dark) !important;
+}
+
+.trending-job-title a:hover {
+    color: var(--primary-blue) !important;
+}
+
+.trending-company {
+    color: var(--text-light) !important;
+}
+
+.trending-location,
+.trending-time {
+    color: var(--text-light) !important;
+}
+
+/* ============= FOOTER FIXES ============= */
+
+.footer__block {
+    background: var(--gradient-primary) !important;
+    color: var(--text-white) !important;
+}
+
+.footer__block h4,
+.footer__block h5 {
+    color: var(--text-white) !important;
+    border-color: var(--text-white) !important;
+}
+
+.footer__block p {
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.footer__block ul a {
+    color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.footer__block ul a:hover {
+    color: var(--primary-blue) !important;
+}
+
+.footer__copyright {
+    background: rgba(0, 0, 0, 0.8) !important;
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+.footer__copyright p {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+/* ============= FORM ELEMENTS ============= */
+
+.form-control {
+    border: 2px solid var(--border-light) !important;
+    color: var(--text-dark) !important;
+    background: var(--bg-white) !important;
+}
+
+.form-control:focus {
+    border-color: var(--primary-blue) !important;
+    box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25) !important;
+}
+
+.form-group label {
+    color: var(--text-dark) !important;
+    font-weight: 600 !important;
+}
+
+/* ============= BUTTONS ============= */
+
+.btn-primary {
+    background: var(--primary-blue) !important;
+    border-color: var(--primary-blue) !important;
+    color: var(--text-white) !important;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark) !important;
+    border-color: var(--primary-dark) !important;
+}
+
+.btn-outline-light {
+    border-color: var(--text-white) !important;
+    color: var(--text-white) !important;
+    background: transparent !important;
+}
+
+.btn-outline-light:hover {
+    background: var(--text-white) !important;
+    color: var(--primary-blue) !important;
+}
+
+.btn-outline-white-primary {
+    border-color: var(--text-white) !important;
+    color: var(--text-white) !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+.btn-outline-white-primary:hover {
+    background: var(--text-white) !important;
+    color: var(--primary-blue) !important;
+}
+
+/* ============= ALERTS & MESSAGES ============= */
+
+.alert {
+    border-radius: 8px !important;
+    border: none !important;
+}
+
+.alert-success {
+    background: rgba(39, 174, 96, 0.1) !important;
+    color: var(--success-green) !important;
+    border-left: 4px solid var(--success-green) !important;
+}
+
+.alert-danger {
+    background: rgba(231, 76, 60, 0.1) !important;
+    color: var(--danger-red) !important;
+    border-left: 4px solid var(--danger-red) !important;
+}
+
+.alert-warning {
+    background: rgba(243, 156, 18, 0.1) !important;
+    color: var(--warning-orange) !important;
+    border-left: 4px solid var(--warning-orange) !important;
+}
+
+.alert-info {
+    background: rgba(52, 152, 219, 0.1) !important;
+    color: var(--primary-blue) !important;
+    border-left: 4px solid var(--primary-blue) !important;
+}
+
+/* ============= BREADCRUMB ============= */
+
+.breadcrumb {
+    background: var(--bg-light) !important;
+    border-radius: 8px !important;
+}
+
+.breadcrumb li,
+.breadcrumb a {
+    color: var(--text-medium) !important;
+}
+
+.breadcrumb a:hover {
+    color: var(--primary-blue) !important;
+}
+
+.breadcrumb>.active {
+    color: var(--text-dark) !important;
+}
+
+/* ============= TABLE ELEMENTS ============= */
+
+.table {
+    color: var(--text-dark) !important;
+}
+
+.table th {
+    background: var(--bg-light) !important;
+    color: var(--text-dark) !important;
+    border-color: var(--border-light) !important;
+}
+
+.table td {
+    border-color: var(--border-light) !important;
+}
+
+.table-striped tbody tr:nth-of-type(odd) {
+    background: rgba(236, 240, 241, 0.5) !important;
+}
+
+/* ============= CARD ELEMENTS ============= */
+
+.card {
+    background: var(--bg-white) !important;
+    border: 1px solid var(--border-light) !important;
+    box-shadow: 0 2px 8px var(--shadow-light) !important;
+}
+
+.card-header {
+    background: var(--bg-light) !important;
+    color: var(--text-dark) !important;
+    border-bottom: 1px solid var(--border-light) !important;
+}
+
+.card-body {
+    color: var(--text-dark) !important;
+}
+
+/* ============= MODAL ELEMENTS ============= */
+
+.modal-content {
+    background: var(--bg-white) !important;
+    color: var(--text-dark) !important;
+    border-radius: 12px !important;
+}
+
+.modal-header {
+    border-bottom: 1px solid var(--border-light) !important;
+}
+
+.modal-header .close {
+    color: var(--text-dark) !important;
+}
+
+.modal-body {
+    color: var(--text-dark) !important;
+}
+
+.modal-footer {
+    border-top: 1px solid var(--border-light) !important;
+}
+
+/* ============= PAGINATION ============= */
+
+.pagination .page-link {
+    color: var(--primary-blue) !important;
+    border-color: var(--primary-blue) !important;
+    background: var(--bg-white) !important;
+}
+
+.pagination .page-link:hover {
+    color: var(--text-white) !important;
+    background: var(--primary-blue) !important;
+    border-color: var(--primary-blue) !important;
+}
+
+.pagination .page-item.active .page-link {
+    background: var(--primary-blue) !important;
+    border-color: var(--primary-blue) !important;
+}
+
+/* ============= BADGES ============= */
+
+.badge {
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+}
+
+/* ============= DROPDOWN ELEMENTS ============= */
+
+.dropdown-item {
+    color: var(--text-dark) !important;
+}
+
+.dropdown-item:hover {
+    background: var(--bg-light) !important;
+    color: var(--primary-blue) !important;
+}
+
+/* ============= UTILITY CLASSES ============= */
+
+.text-primary {
+    color: var(--primary-blue) !important;
+}
+
+.text-secondary {
+    color: var(--text-light) !important;
+}
+
+.text-success {
+    color: var(--success-green) !important;
+}
+
+.text-danger {
+    color: var(--danger-red) !important;
+}
+
+.text-warning {
+    color: var(--warning-orange) !important;
+}
+
+.bg-light {
+    background: var(--bg-light) !important;
+}
+
+.bg-white {
+    background: var(--bg-white) !important;
+}
+
+.border {
+    border-color: var(--border-light) !important;
+}
+
+/* ============= ACCESSIBILITY IMPROVEMENTS ============= */
+
+/* Focus indicators */
+.btn:focus,
+.form-control:focus,
+.dropdown-item:focus {
+    outline: 2px solid var(--primary-blue) !important;
+    outline-offset: 2px !important;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    :root {
+        --text-dark: #000000;
+        --bg-white: #ffffff;
+        --border-light: #000000;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ============= RESPONSIVE TEXT ADJUSTMENTS ============= */
+
+@media (max-width: 768px) {
+    .job-form-section--image .heading {
+        font-size: 2rem !important;
+    }
+
+    .section-divider p {
+        font-size: 1.2rem !important;
+    }
+
+    .trending-job-title {
+        font-size: 1.1rem !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .job-form-section--image .heading {
+        font-size: 1.5rem !important;
+    }
+
+    .section-divider {
+        padding: 40px 0 !important;
+    }
+
+    .section-divider p {
+        font-size: 1rem !important;
+    }
+}
+
+/* ============= DARK MODE SUPPORT (Optional) ============= */
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --text-dark: #e4e4e4;
+        --text-light: #b0b0b0;
+        --bg-white: #1a1a1a;
+        --bg-light: #2d2d2d;
+        --border-light: #404040;
+    }
+
+    body {
+        background: var(--bg-white) !important;
+        color: var(--text-dark) !important;
+    }
+
+    .box-image-text {
+        background: var(--bg-light) !important;
+    }
+
+    .job-listing {
+        background: var(--bg-light) !important;
+    }
+
+    .card {
+        background: var(--bg-light) !important;
+        border-color: var(--border-light) !important;
+    }
+
+    .modal-content {
+        background: var(--bg-light) !important;
+    }
+}
+
+/* ============= PRINT STYLES ============= */
+
+@media print {
+    * {
+        color: #000000 !important;
+        background: #ffffff !important;
+    }
+
+    .navbar,
+    .footer__block,
+    .btn,
+    .job-form-section--image::before {
+        display: none !important;
+    }
+}

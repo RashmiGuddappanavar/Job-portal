@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}
+    All jobs
+{% endblock %}
+
+{% block content %}
+
+    <section class="job-form-section job-form-section--compressed jobs-header">
+        <div class="container">
+            <h4 class="heading jobs-heading">Find a <span class="accent">job </span> you will <span class="accent">love</span></h4>
+            <form id="job-main-form" method="get" action="#" class="job-main-form jobs-form">
+                <div class="controls">
+                    <div class="row align-items-end">
+                        <div class="col-sm-1 col-lg-2"></div>
+                        <div class="col-sm-5 col-lg-4 form-group">
+                            <label for="position"><i class="fa fa-briefcase"></i> Position</label>
+                            <input type="text" id="position" name="position"
+                                   placeholder="Position you are looking for" class="form-control"
+                                   value="{{ search_position }}">
+                        </div>
+                        <div class="col-sm-5 col-lg-4 form-group">
+                            <label for="location"><i class="fa fa-map-marker"></i> Location</label>
+                            <input type="text" id="location" name="location" placeholder="Any particular location?"
+                                   value="{{ search_location }}" class="form-control">
+                        </div>
+                        <div class="col-sm-1 col-lg-2 form-group">
+                            <button type="submit" class="btn btn-primary job-main-form__button">
+                                <i class="fa fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+    <section class="jobs-listing-section">
+        <div class="container">
+            <h3 class="heading jobs-count-heading">Search Results: Found <span class="accent">{{ jobs.count }}</span> job(s)</h3>
+
+            {% if debug_info %}
+            <div class="alert alert-info mt-3">
+                <strong>Debug Info:</strong><br>
+                Position Filter: "{{ debug_info.position_filter }}"<br>
+                Location Filter: "{{ debug_info.location_filter }}"<br>
+                Total Jobs (before filter): {{ debug_info.total_jobs_before_filter }}<br>
+                Total Jobs (after filter): {{ debug_info.total_jobs_after_filter }}
+            </div>
+            {% endif %}
+            <div class="jobs-list">
+            {% for job in jobs %}
+                <div class="job-listing job-listing-card">
+                    <div class="row align-items-center">
+                        <div class="col-md-12 col-lg-6">
+                            <div class="row align-items-center">
+                                    <div class="col-2">
+                                    <img src="{% static 'img/indian-professional-1.jpg' %}"
+                                         alt="Company" class="img-fluid job-company-logo" onerror="this.src='{% static 'img/company-1.png' %}'">
+                                </div>
+                                <div class="col-10">
+                                    <h4 class="job__title listing-job-title"><a
+                                            href="{% url 'jobs:jobs-detail' job.id %}">{{ job.title }}</a></h4>
+                                    <p class="job__company listing-company-name">
+                                        {{ job.company_name }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-2 ml-auto listing-location"><i class="fa fa-map-marker job__location"></i>
+                            {{ job.location }}
+                        </div>
+                        <div class="col-10 col-md-3 col-lg-3 ml-auto listing-posted">
+                            <i class="fa fa-clock-o"></i> Posted {{ job.created_at|timesince }} ago
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="no-jobs-found text-center">
+                    <div class="no-jobs-icon">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h4 class="no-jobs-heading">No Jobs Found</h4>
+                    <p class="no-jobs-message">
+                        We couldn't find any jobs matching your search criteria.
+                        Try adjusting your search terms or browse all available jobs.
+                    </p>
+                    <a href="{% url 'jobs:jobs' %}" class="btn btn-primary">
+                        <i class="fas fa-briefcase"></i> Browse All Jobs
+                    </a>
+                </div>
+            {% endfor %}
+            </div>
+            {% if is_paginated %}
+                <div class="row">
+                    <div class="col-md-12">
+                        <nav aria-label="Search results pagination" class="d-flex justify-content-center mt-4 mb-4">
+                            <ul class="pagination pagination-enhanced">
+                                {% if page_obj.has_previous %}
+                                    <li class="page-item">
+                                        <a href="?page={{ page_obj.previous_page_number }}"
+                                           class="page-link"><i class="fa fa-chevron-left"></i>&laquo;</a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <a class="page-link" aria-disabled="true"><i class="fa fa-chevron-left"></i>&laquo;</a>
+                                    </li>
+                                {% endif %}
+                                {% for i in page_obj.paginator.page_range %}
+                                    {% if page_obj.number == i %}
+                                        <li class="page-item active">
+                                            <a class="page-link" aria-current="page">{{ i }}</a>
+                                        </li>
+                                    {% else %}
+                                        <li class="page-item">
+                                            <a href="?page={{ i }}" class="page-link">{{ i }}</a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                {% if page_obj.has_next %}
+                                    <li class="page-item">
+                                        <a href="?page={{ page_obj.next_page_number }}" class="page-link">&raquo;<i class="fa fa-chevron-right"></i></a>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item disabled">
+                                        <a class="page-link" aria-disabled="true">&raquo;<i class="fa fa-chevron-right"></i></a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+{% endblock %}

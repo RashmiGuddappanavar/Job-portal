@@ -1,0 +1,353 @@
+{% extends 'dashboards/base_dashboard.html' %}
+{% load static %}
+
+{% block page_title %}Employer Dashboard{% endblock %}
+
+{% block dashboard_stats %}
+<div class="stat-card">
+    <div class="stat-number" id="totalJobs">{{ stats.total_jobs|default:0 }}</div>
+    <div class="stat-label">Active Jobs</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-arrow-up text-success"></i>
+            {{ stats.new_jobs_this_week|default:0 }} new this week
+        </small>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-number" id="totalApplications">{{ stats.total_applications|default:0 }}</div>
+    <div class="stat-label">Total Applications</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-clock text-warning"></i>
+            {{ stats.pending_reviews|default:0 }} pending review
+        </small>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-number" id="shortlistedCandidates">{{ stats.shortlisted|default:0 }}</div>
+    <div class="stat-label">Shortlisted</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-check-circle text-success"></i>
+            {{ stats.interviews_scheduled|default:0 }} interviews scheduled
+        </small>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-number" id="offersSent">{{ stats.offers_sent|default:0 }}</div>
+    <div class="stat-label">Offers Sent</div>
+    <div class="mt-2">
+        <small class="text-muted">
+            <i class="fas fa-handshake text-info"></i>
+            {{ stats.offers_accepted|default:0 }} accepted
+        </small>
+    </div>
+</div>
+{% endblock %}
+
+{% block main_content %}
+<div class="section-title">
+    <i class="fas fa-chart-line mr-2"></i>
+    Hiring Analytics
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="chart-container">
+            <canvas id="applicationChart"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-container">
+            <canvas id="pipelineChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Applications Table -->
+<div class="section-title">
+    <i class="fas fa-users mr-2"></i>
+    Recent Applications
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Candidate</th>
+                <th>Job Position</th>
+                <th>Applied Date</th>
+                <th>Status</th>
+                <th>Rating</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="recentApplicationsTable">
+            {% for application in recent_applications %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center">
+                        {% if application.candidate.profile_image %}
+                            <img src="{{ application.candidate.profile_image.url }}" alt="Profile" class="rounded-circle mr-2" style="width: 35px; height: 35px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mr-2" style="width: 35px; height: 35px;">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        {% endif %}
+                        <div>
+                            <div class="font-weight-bold">{{ application.candidate.get_full_name }}</div>
+                            <small class="text-muted">{{ application.candidate.email }}</small>
+                        </div>
+                    </div>
+                </td>
+                <td>{{ application.job.title }}</td>
+                <td>{{ application.applied_date|date:"M d, Y" }}</td>
+                <td>
+                    {% if application.status == 'applied' %}
+                        <span class="badge badge-warning-custom">Applied</span>
+                    {% elif application.status == 'reviewed' %}
+                        <span class="badge badge-info-custom">Reviewed</span>
+                    {% elif application.status == 'shortlisted' %}
+                        <span class="badge badge-success-custom">Shortlisted</span>
+                    {% elif application.status == 'rejected' %}
+                        <span class="badge badge-danger-custom">Rejected</span>
+                    {% elif application.status == 'selected' %}
+                        <span class="badge badge-success-custom">Selected</span>
+                    {% elif application.status == 'offer_sent' %}
+                        <span class="badge badge-info-custom">Offer Sent</span>
+                    {% elif application.status == 'accepted' %}
+                        <span class="badge badge-success-custom">Accepted</span>
+                    {% elif application.status == 'rejected_offer' %}
+                        <span class="badge badge-danger-custom">Offer Rejected</span>
+                    {% elif application.status == 'joined' %}
+                        <span class="badge badge-success-custom">Joined</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if application.rating %}
+                        <div class="text-warning">
+                            {% for i in "12345" %}
+                                {% if forloop.counter <= application.rating %}
+                                    <i class="fas fa-star"></i>
+                                {% else %}
+                                    <i class="far fa-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <span class="text-muted">Not rated</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'hr_system:employer_application_detail' application.id %}" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye"></i> View
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                    <i class="fas fa-inbox fa-2x mb-2"></i>
+                    <br>No recent applications
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="text-center mt-3">
+    <a href="{% url 'hr_system:employer_applications' %}" class="btn btn-primary-custom">
+        <i class="fas fa-list mr-2"></i>View All Applications
+    </a>
+</div>
+{% endblock %}
+
+{% block sidebar_content %}
+<!-- Quick Actions -->
+<div class="section-title">
+    <i class="fas fa-bolt mr-2"></i>
+    Quick Actions
+</div>
+
+<div class="d-grid gap-2 mb-4">
+    <a href="{% url 'hr_system:employer_job_create' %}" class="btn btn-primary-custom">
+        <i class="fas fa-plus mr-2"></i>Post New Job
+    </a>
+    <a href="{% url 'hr_system:employer_jobs' %}" class="btn btn-outline-primary">
+        <i class="fas fa-briefcase mr-2"></i>Manage Jobs
+    </a>
+    <a href="{% url 'hr_system:employer_applications' %}" class="btn btn-outline-primary">
+        <i class="fas fa-users mr-2"></i>Review Applications
+    </a>
+    <a href="{% url 'hr_system:employer_interviews' %}" class="btn btn-outline-primary">
+        <i class="fas fa-calendar-alt mr-2"></i>Schedule Interviews
+    </a>
+</div>
+
+<!-- Recent Jobs -->
+<div class="section-title">
+    <i class="fas fa-briefcase mr-2"></i>
+    Recent Jobs
+</div>
+
+{% for job in recent_jobs %}
+<div class="mb-3 p-3 border rounded">
+    <h6 class="mb-1">{{ job.title }}</h6>
+    <small class="text-muted">{{ job.location }} • {{ job.job_type }}</small>
+    <div class="mt-2">
+        <span class="badge badge-info-custom">{{ job.applications_count }} applicants</span>
+    </div>
+    <a href="{% url 'hr_system:employer_job_detail' job.id %}" class="btn btn-sm btn-outline-primary mt-2">
+        View Details
+    </a>
+</div>
+{% empty %}
+<p class="text-muted small">No jobs posted yet</p>
+{% endfor %}
+
+<!-- Team Performance -->
+<div class="section-title">
+    <i class="fas fa-users-cog mr-2"></i>
+    Team Overview
+</div>
+
+{% for recruiter in team_members %}
+<div class="mb-3 p-2 border rounded">
+    <div class="d-flex align-items-center">
+        <div class="status-indicator status-active"></div>
+        <div>
+            <div class="font-weight-bold small">{{ recruiter.user.get_full_name }}</div>
+            <small class="text-muted">Recruiter</small>
+        </div>
+    </div>
+    <div class="mt-2 small">
+        <div>Jobs: {{ recruiter.analytics.jobs_posted }}</div>
+        <div>Placements: {{ recruiter.analytics.offers_accepted }}</div>
+    </div>
+</div>
+{% empty %}
+<p class="text-muted small">No team members yet</p>
+{% endfor %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Application data from Django template
+const applicationLabels = JSON.parse('{{ application_trends.labels|default:"[]"|escapejs }}');
+const applicationData = JSON.parse('{{ application_trends.data|default:"[]"|escapejs }}');
+const pipelineData = JSON.parse('{{ pipeline_data|default:"[0,0,0,0,0]"|escapejs }}');
+
+// Application Trends Chart
+const applicationCtx = document.getElementById('applicationChart').getContext('2d');
+const applicationChart = new Chart(applicationCtx, {
+    type: 'line',
+    data: {
+        labels: applicationLabels,
+        datasets: [{
+            label: 'Applications',
+            data: applicationData,
+            borderColor: '#667eea',
+            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            title: {
+                display: true,
+                text: 'Application Trends (Last 30 Days)'
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Hiring Pipeline Chart
+const pipelineCtx = document.getElementById('pipelineChart').getContext('2d');
+const pipelineChart = new Chart(pipelineCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Applied', 'Shortlisted', 'Interviewed', 'Offered', 'Hired'],
+        datasets: [{
+            data: pipelineData,
+            backgroundColor: [
+                '#FF9800',
+                '#2196F3',
+                '#9C27B0',
+                '#4CAF50',
+                '#FF5722'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            title: {
+                display: true,
+                text: 'Hiring Pipeline'
+            },
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Real-time updates for stats
+function updateStats() {
+    fetch('/api/employer/stats/', {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.total_jobs !== undefined) {
+            document.getElementById('totalJobs').textContent = data.total_jobs;
+        }
+        if (data.total_applications !== undefined) {
+            document.getElementById('totalApplications').textContent = data.total_applications;
+        }
+        if (data.shortlisted !== undefined) {
+            document.getElementById('shortlistedCandidates').textContent = data.shortlisted;
+        }
+        if (data.offers_sent !== undefined) {
+            document.getElementById('offersSent').textContent = data.offers_sent;
+        }
+    })
+    .catch(error => {
+        console.log('Error updating stats:', error);
+    });
+}
+
+// Update stats every 60 seconds
+setInterval(updateStats, 60000);
+
+// WebSocket connection for real-time updates (to be implemented with Django Channels)
+function initializeWebSocket() {
+    // This will connect to Django Channels WebSocket
+    console.log('WebSocket connection initialized for employer dashboard');
+}
+
+// Initialize WebSocket on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initializeWebSocket();
+});
+</script>
+{% endblock %}

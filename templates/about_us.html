@@ -1,0 +1,362 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load i18n %}
+{% block title %}
+    About Us
+{% endblock %}
+
+{% block javascripts %}
+    <!-- Particles.js Library -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+
+    <script>
+        // Particles.js Configuration for About Us section
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize particles only if container exists
+            if (document.getElementById('particles-js')) {
+                particlesJS('particles-js', {
+                    "particles": {
+                        "number": {
+                            "value": 80,
+                            "density": {
+                                "enable": true,
+                                "value_area": 800
+                            }
+                        },
+                        "color": {
+                            "value": ["#14b8a6", "#0d9488", "#3b82f6"]
+                        },
+                        "shape": {
+                            "type": "circle",
+                            "stroke": {
+                                "width": 0,
+                                "color": "#000000"
+                            },
+                            "polygon": {
+                                "nb_sides": 5
+                            }
+                        },
+                        "opacity": {
+                            "value": 0.4,
+                            "random": true,
+                            "anim": {
+                                "enable": true,
+                                "speed": 0.8,
+                                "opacity_min": 0.15,
+                                "sync": false
+                            }
+                        },
+                        "size": {
+                            "value": 3,
+                            "random": true,
+                            "anim": {
+                                "enable": false,
+                                "speed": 40,
+                                "size_min": 0.5,
+                                "sync": false
+                            }
+                        },
+                        "line_linked": {
+                            "enable": true,
+                            "distance": 120,
+                            "color": "#14b8a6",
+                            "opacity": 0.15,
+                            "width": 1
+                        },
+                        "move": {
+                            "enable": true,
+                            "speed": 1,
+                            "direction": "none",
+                            "random": true,
+                            "straight": false,
+                            "out_mode": "out",
+                            "bounce": false,
+                            "attract": {
+                                "enable": false,
+                                "rotateX": 600,
+                                "rotateY": 1200
+                            }
+                        }
+                    },
+                    "interactivity": {
+                        "detect_on": "canvas",
+                        "events": {
+                            "onhover": {
+                                "enable": true,
+                                "mode": "grab"
+                            },
+                            "onclick": {
+                                "enable": true,
+                                "mode": "push"
+                            },
+                            "resize": true
+                        },
+                        "modes": {
+                            "grab": {
+                                "distance": 140,
+                                "line_linked": {
+                                    "opacity": 0.3
+                                }
+                            },
+                            "bubble": {
+                                "distance": 400,
+                                "size": 3,
+                                "duration": 2,
+                                "opacity": 0.6,
+                                "speed": 3
+                            },
+                            "repulse": {
+                                "distance": 200,
+                                "duration": 0.4
+                            },
+                            "push": {
+                                "particles_nb": 3
+                            },
+                            "remove": {
+                                "particles_nb": 2
+                            }
+                        }
+                    },
+                    "retina_detect": true
+                });
+
+                // Reduce particles on mobile for performance
+                if (window.innerWidth < 768) {
+                    const particlesContainer = document.getElementById('particles-js');
+                    if (particlesContainer && window.pJSDom && window.pJSDom[0]) {
+                        window.pJSDom[0].pJS.particles.number.value = 25;
+                        window.pJSDom[0].pJS.particles.move.speed = 0.5;
+                        window.pJSDom[0].pJS.fn.particlesRefresh();
+                    }
+                }
+
+                // Respect reduced motion preference
+                if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    const particlesContainer = document.getElementById('particles-js');
+                    if (particlesContainer && window.pJSDom && window.pJSDom[0]) {
+                        window.pJSDom[0].pJS.particles.move.enable = false;
+                        window.pJSDom[0].pJS.fn.particlesRefresh();
+                    }
+                }
+            }
+        });
+    </script>
+{% endblock %}
+
+{% block content %}
+
+    <!-- About Us Hero Section -->
+    <section class="about-header">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center about-header-content">
+                    <span class="section-label">ABOUT US</span>
+                    <h1 class="heading about-title">Connecting Talent with <span class="accent">Opportunity</span></h1>
+                    <p class="lead about-subtitle">Building careers and empowering professionals across industries</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main About Content - Two Column Layout -->
+    <section class="about-content">
+        <!-- Particles.js Container -->
+        <div id="particles-js"></div>
+        <div class="container">
+            <div class="row align-items-center">
+                <!-- Left Column - Text Content -->
+                <div class="col-lg-6">
+                    <div class="about-text-content">
+                        <h2 class="about-main-heading">Your Gateway to Professional Success</h2>
+                        <p class="about-intro">
+                            We believe in the power of meaningful work and the potential of every individual.
+                            Our platform brings together ambitious professionals and forward-thinking organizations,
+                            creating opportunities that drive career growth and business success.
+                        </p>
+
+                        <div class="about-features-list">
+                            <div class="feature-item">
+                                <i class="fas fa-search feature-icon"></i>
+                                <div class="feature-content">
+                                    <h4>Smart Job Matching</h4>
+                                    <p>Advanced algorithms connect you with roles that match your skills and aspirations</p>
+                                </div>
+                            </div>
+
+                            <div class="feature-item">
+                                <i class="fas fa-users feature-icon"></i>
+                                <div class="feature-content">
+                                    <h4>Trusted Network</h4>
+                                    <p>Join thousands of professionals who have found their perfect career fit</p>
+                                </div>
+                            </div>
+
+                            <div class="feature-item">
+                                <i class="fas fa-rocket feature-icon"></i>
+                                <div class="feature-content">
+                                    <h4>Career Acceleration</h4>
+                                    <p>Tools and insights to help you advance faster in your professional journey</p>
+                                </div>
+                            </div>
+
+                            <div class="feature-item">
+                                <i class="fas fa-shield-alt feature-icon"></i>
+                                <div class="feature-content">
+                                    <h4>Secure & Reliable</h4>
+                                    <p>Your data and applications are protected with enterprise-grade security</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="about-cta">
+                            <a href="{% url 'jobs:jobs' %}" class="btn btn-primary btn-lg">
+                                <i class="fas fa-briefcase"></i> Explore Job Opportunities
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column - Professional Image -->
+                <div class="col-lg-6">
+                    <div class="about-image-container">
+                        <img src="{% static 'img/indian-workforce-hero.png' %}" alt="Professional Success" class="img-fluid about-image">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+        <!-- Trusted Companies Section -->
+    <section class="trust-stats-section bg-light-gray animate-on-scroll">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-lg-12">
+                    <span class="section-label animate-bounce-in">TRUSTED BY MILLIONS</span>
+                    <h2 class="heading stats-heading animate-fade-in-up">Namma Jobs in Numbers</h2>
+                </div>
+            </div>
+            <div class="row stats-row stagger-animation">
+                <div class="col-md-4 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-number">2.5M+</div>
+                        <div class="stat-label">Working Indians</div>
+                        <div class="stat-description">Active users across India</div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="stat-number">500+</div>
+                        <div class="stat-label">Companies</div>
+                        <div class="stat-description">Govt & Private sector partners</div>
+                    </div>
+                </div>
+                <div class="col-md-4 col-sm-12">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-number">98%</div>
+                        <div class="stat-label">Success Rate</div>
+                        <div class="stat-description">Timely payouts guaranteed</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trusted Companies Logo Strip -->
+            <div class="trusted-companies-section">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-lg-12 text-center">
+                            <h3 class="trusted-companies-heading">Trusted by Leading Companies</h3>
+                        </div>
+                    </div>
+                    <div class="trusted-companies-slider">
+                        <div class="trusted-companies-track">
+                            <!-- Original logos -->
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/paypal.gif' %}" alt="PayPal" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/linkedin.gif' %}" alt="LinkedIn" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/firefox.gif' %}" alt="Firefox" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/netflix.gif' %}" alt="Netflix" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/pinterest.gif' %}" alt="Pinterest" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/mcdonalds.gif' %}" alt="McDonalds" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/reddit.gif' %}" alt="Reddit" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/cocacola.gif' %}" alt="CocaCola" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/snapchat.gif' %}" alt="Snapchat" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/disney.gif' %}" alt="Disney" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/discord.gif' %}" alt="Discord" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/google.gif' %}" alt="Google" class="company-logo">
+                            </div>
+                            <!-- Duplicated logos for seamless loop -->
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/paypal.gif' %}" alt="PayPal" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/linkedin.gif' %}" alt="LinkedIn" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/firefox.gif' %}" alt="Firefox" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/netflix.gif' %}" alt="Netflix" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/pinterest.gif' %}" alt="Pinterest" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/mcdonalds.gif' %}" alt="McDonalds" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/reddit.gif' %}" alt="Reddit" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/cocacola.gif' %}" alt="CocaCola" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/snapchat.gif' %}" alt="Snapchat" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/disney.gif' %}" alt="Disney" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/discord.gif' %}" alt="Discord" class="company-logo">
+                            </div>
+                            <div class="company-logo-item">
+                                <img src="{% static 'img/companies/google.gif' %}" alt="Google" class="company-logo">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+{% endblock %}

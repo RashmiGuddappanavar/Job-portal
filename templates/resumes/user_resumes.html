@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block title %}
+    My resumes
+{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <div class="row mt-2 mb-2">
+            <div class="col-md-12">
+                <h1>Your Resumes</h1>
+                <a href="{% url 'resume_cv:templates' %}" class="btn btn-primary">Create New Resume</a>
+            </div>
+        </div>
+        <div class="row">
+            {% for resume in resumes %}
+                <div class="col-md-4 mb-2">
+                    <div class="card">
+                        {% if resume.template.thumbnail %}
+                            <img src="{{ resume.template.thumbnail.url }}" class="card-img-top" alt="{{ resume.name }}">
+                        {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                                <span class="text-muted">No thumbnail</span>
+                            </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title">{{ resume.name }}</h5>
+                            <a href="{% url 'resume_cv:builder' resume.code %}" class="btn btn-primary">Edit</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}
